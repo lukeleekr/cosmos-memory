@@ -1,11 +1,11 @@
 {
-  "verified_at": "2026-12-24T20:09:06.034029+09:00",
+  "verified_at": "2026-12-24T21:07:00.603338+09:00",
   "platform": "Darwin",
   "python": "3.12.12",
   "sqlite": "3.50.4",
   "cryptography": "46.0.5",
   "playwright": "1.58.0",
-  "source_commit": "90a4a2b491b5cb10172dffc735c9697e5bee9da8",
+  "source_commit": "1ee61c3c71805155621fccc2dfc532cda03ae2ad",
   "suites": [
     "core",
     "lab",

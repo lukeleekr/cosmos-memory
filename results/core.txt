@@ -6,6 +6,27 @@ test_private (test_cm.Cases.test_private) ... ok
 test_private_cannot_be_republished (test_cm.Cases.test_private_cannot_be_republished) ... ok
 test_restart_dedupe_history (test_cm.Cases.test_restart_dedupe_history) ... ok
 test_zone_skew (test_cm.Cases.test_zone_skew) ... ok
+test_conflict_and_withdrawal (test_cp1_phone.PersonalPhone.test_conflict_and_withdrawal) ... ok
+test_distinct_wire_tables (test_cp1_phone.PersonalPhone.test_distinct_wire_tables) ... ok
+test_first_and_correction (test_cp1_phone.PersonalPhone.test_first_and_correction) ... ok
+test_invalid_envelope (test_cp1_phone.PersonalPhone.test_invalid_envelope) ... ok
+test_mixed_authors (test_cp1_phone.PersonalPhone.test_mixed_authors) ... ok
+test_mixed_parent_resolution (test_cp1_phone.PersonalPhone.test_mixed_parent_resolution) ... ok
+test_no_unknown_withdrawal_exception (test_cp1_phone.PersonalPhone.test_no_unknown_withdrawal_exception) ... ok
+test_only_inbound (test_cp1_phone.PersonalPhone.test_only_inbound) ... ok
+test_other_scope (test_cp1_phone.PersonalPhone.test_other_scope) ... ok
+test_parent_and_binding (test_cp1_phone.PersonalPhone.test_parent_and_binding) ... ok
+test_privacy_and_commands (test_cp1_phone.PersonalPhone.test_privacy_and_commands) ... ok
+test_quote_overlap_and_malformed_withdrawal (test_cp1_phone.PersonalPhone.test_quote_overlap_and_malformed_withdrawal) ... ok
+test_reading_symbols (test_cp1_phone.PersonalPhone.test_reading_symbols) ... ok
+test_resolve_and_author_rewrite (test_cp1_phone.PersonalPhone.test_resolve_and_author_rewrite) ... ok
+test_restart (test_cp1_phone.PersonalPhone.test_restart) ... ok
+test_short_hobby_and_local_successor (test_cp1_phone.PersonalPhone.test_short_hobby_and_local_successor) ... ok
+test_short_hobby_duplicate_and_withdrawal (test_cp1_phone.PersonalPhone.test_short_hobby_duplicate_and_withdrawal) ... ok
+test_short_hobby_scope (test_cp1_phone.PersonalPhone.test_short_hobby_scope) ... ok
+test_short_id_privacy (test_cp1_phone.PersonalPhone.test_short_id_privacy) ... ok
+test_short_to_standard_and_strict_origin (test_cp1_phone.PersonalPhone.test_short_to_standard_and_strict_origin) ... ok
+test_withdraw_preparation_only (test_cp1_phone.PersonalPhone.test_withdraw_preparation_only) ... ok
 test_ambiguous (test_lookup.LocalLookup.test_ambiguous) ... ok
 test_avoid_general_queries (test_lookup.LocalLookup.test_avoid_general_queries) ... ok
 test_disk_readonly (test_lookup.LocalLookup.test_disk_readonly) ... ok
@@ -73,6 +94,6 @@ test_isolated_success (test_topic_cli.IsolatedTopic.test_isolated_success) ... o
 test_resolution (test_topic_cli.IsolatedTopic.test_resolution) ... ok
 
 ----------------------------------------------------------------------
-Ran 73 tests in 2.401s
+Ran 94 tests in 2.540s
 
 OK
