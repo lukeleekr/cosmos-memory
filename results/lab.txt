@@ -26,6 +26,6 @@ test_stale_copy_cannot_authorize_restore (test_memory.TestMemory.test_stale_copy
 test_version (test_memory.TestMemory.test_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.358s
+Ran 26 tests in 0.389s
 
 OK

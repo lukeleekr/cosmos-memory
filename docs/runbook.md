@@ -17,7 +17,7 @@ python3 -B lab/benchmark.py
 
 assert를 점검에 쓰므로 `-O`는 쓰지 않는다. 재생 예제는 메모리에만 저장한다. 규모 실험은 임시 디스크를 이용한다. 실행 시간, 날짜, SQLite 버전은 환경별로 달라진다. 결과는 [실행 당시 메타데이터](../results/environment.json)와 함께 본다.
 
-- [61개 검사기 시험](../results/core.txt)은 버전·철회·영역 구분·읽기 전용 DB·검수 사건·임시 CLI를 포함한다. 소유권과 권한 시험은 일반 사용자로 수행한다.
+- [73개 검사기 시험](../results/core.txt)은 버전·철회·영역 구분·읽기 전용 DB·검수 사건·임시 CLI를 포함한다. 소유권과 권한 시험은 일반 사용자로 수행한다.
 - [26개 초기 엔진 시험](../results/lab.txt)은 `cryptography`가 이미 있는 Python에서 `(cd lab && python3 -B -m unittest discover -s tests -v)`로 재현한다. 스냅숏·복원, 잘못된 키, queue 재생, 동시 입력, 외부 출처, 승인과 실행 구분을 검사한다.
 - [브라우저 확인](../results/browser.txt)은 기존 Playwright와 Chromium이 있는 환경에서 `python3 -B tools/test_browser.py`로 실행한다. UI 자체는 설치 없이 index.html 파일로 열린다.
 - 파일명에 trial, probe가 있거나 CLI, MCP, hook, 로컬 모델이 필요한 실험은 기본 테스트에서 제외했다. 실제 계정이 연결된 CLI는 사용량과 외부 전송이 발생할 수 있다. 전체 파일을 일괄 실행하지 않는다.

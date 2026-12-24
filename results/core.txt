@@ -29,6 +29,18 @@ test_retraction (test_personal.Personal.test_retraction) ... ok
 test_two_heads (test_personal.Personal.test_two_heads) ... ok
 test_unsafe (test_personal.Personal.test_unsafe) ... ok
 test_withdraw_after_local (test_personal.Personal.test_withdraw_after_local) ... ok
+test_actual_shape (test_phone.Phone.test_actual_shape) ... ok
+test_bad_unversioned (test_phone.Phone.test_bad_unversioned) ... ok
+test_generic_cross_scope_word (test_phone.Phone.test_generic_cross_scope_word) ... ok
+test_guard_regressions (test_phone.Phone.test_guard_regressions) ... ok
+test_new_process_with_wire_format (test_phone.Phone.test_new_process_with_wire_format) ... ok
+test_parent_and_fork (test_phone.Phone.test_parent_and_fork) ... ok
+test_privacy (test_phone.Phone.test_privacy) ... ok
+test_reverse_format_change (test_phone.Phone.test_reverse_format_change) ... ok
+test_same_id_changed (test_phone.Phone.test_same_id_changed) ... ok
+test_scope_on_preview_and_receive (test_phone.Phone.test_scope_on_preview_and_receive) ... ok
+test_strict_envelope (test_phone.Phone.test_strict_envelope) ... ok
+test_unversioned_read_only (test_phone.Phone.test_unversioned_read_only) ... ok
 test_codex (test_review_event.Review.test_codex) ... ok
 test_codex_receipt_binding (test_review_event.Review.test_codex_receipt_binding) ... ok
 test_decision (test_review_event.Review.test_decision) ... ok
@@ -61,6 +73,6 @@ test_isolated_success (test_topic_cli.IsolatedTopic.test_isolated_success) ... o
 test_resolution (test_topic_cli.IsolatedTopic.test_resolution) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 2.182s
+Ran 73 tests in 2.401s
 
 OK
