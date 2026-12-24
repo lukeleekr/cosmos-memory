@@ -1,0 +1,44 @@
+[
+  {
+    "event": "create",
+    "result": "CACHED UNVERIFIED",
+    "state": "표지 남색, 시안 1204, 인쇄 전",
+    "rows": 1
+  },
+  {
+    "event": "change",
+    "result": "CACHED UNVERIFIED",
+    "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전",
+    "rows": 2
+  },
+  {
+    "event": "repeat",
+    "result": "DUPLICATE",
+    "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전",
+    "rows": 2
+  },
+  {
+    "event": "read",
+    "result": "CHECKED UNVERIFIED",
+    "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전",
+    "rows": 2
+  },
+  {
+    "event": "fork",
+    "result": "BLOCKED CONFLICT",
+    "state": "최신 후보 2개, 선택 보류",
+    "rows": 2
+  },
+  {
+    "event": "resolve",
+    "result": "CACHED UNVERIFIED",
+    "state": "표지 산호색, 시안 4507, 두 제안 검토 후 확정, 인쇄 전",
+    "rows": 4
+  },
+  {
+    "event": "retract",
+    "result": "CACHED RETRACTED",
+    "state": "철회, 조회 중단",
+    "rows": 5
+  }
+]

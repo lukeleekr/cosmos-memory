@@ -1,0 +1,14 @@
+*
+!*/
+!.gitignore
+!README.md
+!SECURITY.md
+!index.html
+!assets/*.svg
+!docs/*.md
+!rollout/*.py
+!lab/*.py
+!lab/tests/*.py
+!tools/*.py
+!results/*.txt
+!results/*.json

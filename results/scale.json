@@ -1,0 +1,187 @@
+{
+  "at": "2026-12-24T18:48:01.201429+09:00",
+  "python": "3.9.6",
+  "sqlite": "3.54.0",
+  "platform": "arm64",
+  "code": "80fe59304130590ae56024a552caf9c3b101d392bb7100d0e2ce6811e8932991",
+  "cases": [
+    {
+      "events": 54750,
+      "topics": 10001,
+      "db_bytes": 15454208,
+      "full_chars": 6706534,
+      "full_utf8": 10429534,
+      "cold_events": 5,
+      "cold_chars": 611,
+      "hot_events": 5475,
+      "hot_chars": 672911,
+      "hot_max_rows": 260,
+      "latest_chars": 122,
+      "last_five_chars": 613,
+      "estimated_tokens_if_0_4_to_1_per_char": [
+        2682614,
+        6706534
+      ],
+      "cached_cold": {
+        "n": 11,
+        "median_ms": 0.12758,
+        "p95_ms": 0.17771
+      },
+      "sync_cold": {
+        "n": 11,
+        "median_ms": 2.87125,
+        "p95_ms": 3.13042
+      },
+      "hot_sync": "blocked",
+      "text_scan": {
+        "n": 11,
+        "median_ms": 8.83471,
+        "p95_ms": 9.23583
+      },
+      "indexed_db_bytes": 19017728,
+      "indexed_hot": {
+        "n": 1001,
+        "median_ms": 0.00904,
+        "p95_ms": 0.01079
+      },
+      "indexed_cold": {
+        "n": 1001,
+        "median_ms": 0.00887,
+        "p95_ms": 0.01054
+      },
+      "indexed_plan": [
+        "SEARCH h USING PRIMARY KEY (scope=? AND topic=?)",
+        "SEARCH e USING INDEX sqlite_autoindex_events_1 (scope=? AND id=?)"
+      ],
+      "history5": {
+        "n": 101,
+        "median_ms": 0.04729,
+        "p95_ms": 0.05513
+      },
+      "exact_key_mismatches": 0,
+      "synthetic_checks": [
+        "exact_keys",
+        "two_head_detection_only",
+        "scope_filter",
+        "rollback",
+        "no_fuzzy_match"
+      ],
+      "chain": {
+        "50": {
+          "n": 5,
+          "median_ms": 0.06075,
+          "p95_ms": 0.06258
+        },
+        "100": {
+          "n": 5,
+          "median_ms": 0.12167,
+          "p95_ms": 0.12254
+        },
+        "200": {
+          "n": 5,
+          "median_ms": 0.26008,
+          "p95_ms": 0.27446
+        },
+        "400": {
+          "n": 5,
+          "median_ms": 0.50392,
+          "p95_ms": 0.527
+        },
+        "800": {
+          "n": 5,
+          "median_ms": 1.0085,
+          "p95_ms": 2.81763
+        }
+      }
+    },
+    {
+      "events": 109500,
+      "topics": 10001,
+      "db_bytes": 30994432,
+      "full_chars": 13463083,
+      "full_utf8": 20909083,
+      "cold_events": 10,
+      "cold_chars": 1229,
+      "hot_events": 10950,
+      "hot_chars": 1345828,
+      "hot_max_rows": 260,
+      "latest_chars": 122,
+      "last_five_chars": 614,
+      "estimated_tokens_if_0_4_to_1_per_char": [
+        5385233,
+        13463083
+      ],
+      "cached_cold": {
+        "n": 11,
+        "median_ms": 0.13592,
+        "p95_ms": 0.19462
+      },
+      "sync_cold": {
+        "n": 11,
+        "median_ms": 3.18187,
+        "p95_ms": 3.4645
+      },
+      "hot_sync": "blocked",
+      "text_scan": {
+        "n": 11,
+        "median_ms": 18.61417,
+        "p95_ms": 19.11587
+      },
+      "indexed_db_bytes": 37634048,
+      "indexed_hot": {
+        "n": 1001,
+        "median_ms": 0.0085,
+        "p95_ms": 0.01017
+      },
+      "indexed_cold": {
+        "n": 1001,
+        "median_ms": 0.00792,
+        "p95_ms": 0.00988
+      },
+      "indexed_plan": [
+        "SEARCH h USING PRIMARY KEY (scope=? AND topic=?)",
+        "SEARCH e USING INDEX sqlite_autoindex_events_1 (scope=? AND id=?)"
+      ],
+      "history5": {
+        "n": 101,
+        "median_ms": 0.04387,
+        "p95_ms": 0.04871
+      },
+      "exact_key_mismatches": 0,
+      "synthetic_checks": [
+        "exact_keys",
+        "two_head_detection_only",
+        "scope_filter",
+        "rollback",
+        "no_fuzzy_match"
+      ],
+      "chain": {
+        "50": {
+          "n": 5,
+          "median_ms": 0.05996,
+          "p95_ms": 0.06221
+        },
+        "100": {
+          "n": 5,
+          "median_ms": 0.12033,
+          "p95_ms": 0.12833
+        },
+        "200": {
+          "n": 5,
+          "median_ms": 0.23721,
+          "p95_ms": 0.24496
+        },
+        "400": {
+          "n": 5,
+          "median_ms": 0.50304,
+          "p95_ms": 0.50854
+        },
+        "800": {
+          "n": 5,
+          "median_ms": 1.01992,
+          "p95_ms": 1.06313
+        }
+      }
+    }
+  ]
+}

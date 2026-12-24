@@ -1,0 +1,110 @@
+{
+  "cases": [
+    {
+      "question": "브리핑 형식이 뭐였지?",
+      "expected": "brief.format",
+      "actual": "brief.format",
+      "chars": 408
+    },
+    {
+      "question": "아침에 어떤 식으로 받고 싶어 했지?",
+      "expected": "brief.format",
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "아틀라스 색상은?",
+      "expected": "atlas.choice",
+      "actual": "atlas.choice",
+      "chars": 405
+    },
+    {
+      "question": "Atlas",
+      "expected": "atlas.choice",
+      "actual": "atlas.choice",
+      "chars": 405
+    },
+    {
+      "question": "가족 성장 기록",
+      "expected": "family.milestone",
+      "actual": "family.milestone",
+      "chars": 406
+    },
+    {
+      "question": "아이의 최근 변화",
+      "expected": "family.milestone",
+      "actual": "family.milestone",
+      "chars": 406
+    },
+    {
+      "question": "우리 애 첫걸음은?",
+      "expected": "family.milestone",
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "운동 기록",
+      "expected": "health.exercise",
+      "actual": "health.exercise",
+      "chars": 404
+    },
+    {
+      "question": "요새 무슨 종목 해?",
+      "expected": "health.exercise",
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "금리 공부 어디까지 했지?",
+      "expected": "study.rates",
+      "actual": "study.rates",
+      "chars": 404
+    },
+    {
+      "question": "저축 목표",
+      "expected": "finance.goal",
+      "actual": "finance.goal",
+      "chars": 401
+    },
+    {
+      "question": "커리어 목표",
+      "expected": "career.goal",
+      "actual": "career.goal",
+      "chars": 400
+    },
+    {
+      "question": "가치관",
+      "expected": "profile.value",
+      "actual": "profile.value",
+      "chars": 409
+    },
+    {
+      "question": "아이디어",
+      "expected": null,
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "노동운동",
+      "expected": null,
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "날씨",
+      "expected": null,
+      "actual": null,
+      "chars": 2
+    },
+    {
+      "question": "아이폰",
+      "expected": null,
+      "actual": null,
+      "chars": 2
+    }
+  ],
+  "n": 340,
+  "correct": 14,
+  "p50_ms": 0.2729375,
+  "p95_ms": 0.3558681000000001
+}

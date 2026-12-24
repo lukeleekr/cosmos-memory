@@ -1,0 +1,22 @@
+[
+  {
+    "events": 54750,
+    "computed_heads": 10001,
+    "mismatches": 0,
+    "retracted": 137,
+    "rebuild_ms": 37.49,
+    "backup_and_two_late_events_replayed": true,
+    "second_event_hidden_when_missing": true,
+    "branches_after_replay": 2
+  },
+  {
+    "events": 109500,
+    "computed_heads": 10001,
+    "mismatches": 0,
+    "retracted": 137,
+    "rebuild_ms": 67.42,
+    "backup_and_two_late_events_replayed": true,
+    "second_event_hidden_when_missing": true,
+    "branches_after_replay": 2
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "lookup": {
+    "exact": {
+      "total": 10000,
+      "exact_correct": 10000,
+      "alias_correct": 10000,
+      "alias_wrong": 0,
+      "abstain": 0
+    },
+    "spacing": {
+      "total": 10000,
+      "exact_correct": 0,
+      "alias_correct": 10000,
+      "alias_wrong": 0,
+      "abstain": 0
+    },
+    "alias": {
+      "total": 10000,
+      "exact_correct": 0,
+      "alias_correct": 10000,
+      "alias_wrong": 0,
+      "abstain": 0
+    },
+    "ambiguous": {
+      "total": 10000,
+      "exact_correct": 0,
+      "alias_correct": 0,
+      "alias_wrong": 0,
+      "abstain": 10000
+    },
+    "unknown": {
+      "total": 10000,
+      "exact_correct": 0,
+      "alias_correct": 0,
+      "alias_wrong": 0,
+      "abstain": 10000
+    }
+  },
+  "model": {
+    "order_tests": 161,
+    "incomplete": "unknown",
+    "restore_with_denylist": "suppressed",
+    "if_missing_sibling_is_undetected": "change",
+    "if_all_arrive": "conflict",
+    "stale_restore_without_denylist": "change"
+  }
+}

@@ -1,0 +1,31 @@
+test_correction_scope (test_direct.DirectTest.test_correction_scope) ... ok
+test_external (test_direct.DirectTest.test_external) ... ok
+test_multi_and_missed (test_direct.DirectTest.test_multi_and_missed) ... ok
+test_repeat_and_correct (test_direct.DirectTest.test_repeat_and_correct) ... ok
+test_separate (test_direct.DirectTest.test_separate) ... ok
+test_stale_and_closed (test_direct.DirectTest.test_stale_and_closed) ... ok
+test_archive (test_memory.TestMemory.test_archive) ... ok
+test_bounded_history (test_memory.TestMemory.test_bounded_history) ... ok
+test_crash (test_memory.TestMemory.test_crash) ... ok
+test_disambiguation (test_memory.TestMemory.test_disambiguation) ... ok
+test_documents (test_memory.TestMemory.test_documents) ... ok
+test_entrypoint (test_memory.TestMemory.test_entrypoint) ... ok
+test_evidence_not_approval (test_memory.TestMemory.test_evidence_not_approval) ... ok
+test_extractive_grounding (test_memory.TestMemory.test_extractive_grounding) ... ok
+test_intent_not_approval (test_memory.TestMemory.test_intent_not_approval) ... ok
+test_local_permissions (test_memory.TestMemory.test_local_permissions) ... ok
+test_missing_or_unrelated_ledger (test_memory.TestMemory.test_missing_or_unrelated_ledger) ... ok
+test_multi_process (test_memory.TestMemory.test_multi_process) ... ok
+test_out_of_order (test_memory.TestMemory.test_out_of_order) ... ok
+test_race (test_memory.TestMemory.test_race) ... ok
+test_relevance (test_memory.TestMemory.test_relevance) ... ok
+test_replay (test_memory.TestMemory.test_replay) ... ok
+test_rollback_does_not_revive_approval (test_memory.TestMemory.test_rollback_does_not_revive_approval) ... ok
+test_separation (test_memory.TestMemory.test_separation) ... ok
+test_stale_copy_cannot_authorize_restore (test_memory.TestMemory.test_stale_copy_cannot_authorize_restore) ... ok
+test_version (test_memory.TestMemory.test_version) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.482s
+
+OK
