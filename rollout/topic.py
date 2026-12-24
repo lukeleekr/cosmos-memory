@@ -29,7 +29,14 @@ def privacy(c,tag,key,*,receiving=False):
             tokens=[t for t in tokens if t!='현재']
         if q in fold(name) or fold(name) in q or any(t in q for t in tokens): raise Block('PRIVACY')
 
-# CM3에 실제로 들어온 두 형식만 추가로 읽는다. 일반 발화를 파싱하지 않는다.
+# 작성자 표기는 수신 데이터다. 로컬 작성 권한이나 명령으로 해석하지 않는다.
+WIRE_TABLE={'CM3':'cm3_wire','CP1':'cp1_wire'}
+
+def reading(parts):
+    return (parts[0]=='CP1' and parts[5]=='progress' and
+            (parts[6] in (READING,'가상 '+READING) or parts[6].startswith('가상 독서 모임 ')))
+
+# ID가 없는 미리보기는 CM3 전용이다.
 PIPE = re.compile(r'(\d{4}-\d{2}-\d{2}) (\\?\|) ChatGPT \2 (확정: .+)')
 def phone_parts(parts):
     fields=list(parts)
@@ -37,17 +44,22 @@ def phone_parts(parts):
         parent=re.fullmatch(r'이전 ID: ([0-9a-f]{32})',fields.pop())
         cm.require(parent and fields[2]=='UPDATE')
         fields[2]=parent[1]
-    cm.require(len(fields)==8 and fields[0]=='CM3' and fields[3]=='ChatGPT'
+    cm.require(len(fields)==8 and fields[0] in SOURCES and fields[3]=='ChatGPT'
                and fields[5] in ('fact','progress','preference','decision'))
-    value=fields[7]
+    if fields[0]=='CP1':
+        cm.require('+' not in fields[2])
+    original=fields[7]
+    marks="『』'" if reading(fields) else ''
+    value=original.translate(str.maketrans(marks,'.'*len(marks)))
     cm.check(value,150)
     cm.check(fields[6]+' '+value,199)
     # 괄호로 쪼갠 금칙어·숫자열과 괄호 안 독립 단어를 모두 검사한다.
     cm.require(re.fullmatch(r'(?:[^()]|\([^()]*[^()\s][^()]*\))*',value))
-    for variant in (value.replace('(','').replace(')',''),
-                    ' '.join(value.replace('(',' ').replace(')',' ').split())):
+    joined=original.translate(str.maketrans('','',marks+'()'))
+    separated=' '.join(value.replace('(',' ').replace(')',' ').split())
+    for variant in (joined,separated):
         row=cm.parse(cm.SEP.join(['CP1']+fields[1:7]+[variant]),personal=True,public_topic=True)
-    return row[:-1]+(value,)
+    return row[:-1]+(original,)
 
 def preview(c,tag,key,raw):
     cm.require(tag=='CM3' and len(raw)<=LIMIT)
@@ -64,11 +76,12 @@ def preview(c,tag,key,raw):
     cm.guard_external(c,key,clean,False)
     return 'UNVERSIONED READ ONLY. NOT CACHED. '+match[1]+' / '+value
 
-def wire(c,uid,row,text,known):
+def wire(c,tag,uid,row,text,known):
     # 구형 8칸은 저장된 필드로 원문을 재구성한다. 다른 표기는 최초 수신 해시로 고정한다.
-    canonical=cm.SEP.join(('CM3',*row))
-    exists=c.execute("select 1 from sqlite_master where type='table' and name='cm3_wire'").fetchone()
-    stored=c.execute('select digest from cm3_wire where id=?',(uid,)).fetchone() if exists else None
+    canonical=cm.SEP.join((tag,*row))
+    table=WIRE_TABLE[tag]
+    exists=c.execute("select 1 from sqlite_master where type='table' and name=?",(table,)).fetchone()
+    stored=c.execute(f'select digest from {table} where id=?',(uid,)).fetchone() if exists else None
     digest=hashlib.sha256(text.encode()).hexdigest()
     if stored:
         cm.require(known and stored[0]==digest)
@@ -79,7 +92,7 @@ def wire(c,uid,row,text,known):
 def parse(line,tag):
     if tag=='CM3' and PIPE.fullmatch(line):
         raise Block('UNVERSIONED')
-    cm.require(line.startswith(tag+cm.SEP))
+    cm.require(tag in SOURCES and line.startswith(tag+cm.SEP))
     # 일반 Claude가 독서 진도에 사용하는 책제목 괄호와 인용부호만 검증용으로 바꾼다.
     # 원문을 보존해 같은 ID의 표기만 달라져도 변경을 탐지한다.
     parts=line.split(cm.SEP)
@@ -88,8 +101,12 @@ def parse(line,tag):
     if tag=='CM3' and hashlib.sha256(line.encode()).hexdigest()==VERIFIED_193:
         checked=cm.parse('CP1'+line[3:].replace('12345 67890','12345 s67890'),personal=True)
         return checked[:-1]+(parts[7],)
-    if (tag=='CP1' and len(parts)==8 and parts[5]=='progress' and
-            (parts[6] in (READING,'가상 '+READING) or parts[6].startswith('가상 독서 모임 '))):
+    if tag=='CP1' and len(parts) in (8,9) and parts[3]=='ChatGPT':
+        if parts[5]=='retract':
+            cm.require(len(parts)==8 and parts[7]=='철회' and parts[2]!='NEW' and '+' not in parts[2])
+            return cm.parse(line,personal=True,public_topic=True)
+        return phone_parts(parts)
+    if len(parts)==8 and reading(parts):
         value=parts[7]
         normalized=value.translate(str.maketrans("『』'",'...'))
         if value!=normalized:
@@ -127,15 +144,15 @@ def validate(c,tag,key,raw,resolve=False,wire_ids=None):
         r=parse(text,tag)
         uid=r[0]
         cm.require(r[5]==key and uid not in supplied and rows.get(uid,r)==r)
-        if tag=='CM3' and r[2]=='ChatGPT':
-            digest=wire(c,uid,r,text,uid in prior)
+        if r[2]=='ChatGPT':
+            digest=wire(c,tag,uid,r,text,uid in prior)
             if digest and wire_ids is not None:
                 wire_ids[uid]=digest
             if r[4]=='retract':
                 cm.require(r[-1]=='철회' and r[1]!='NEW')
             elif uid not in prior:
                 privacy(c,tag,key,receiving=True)
-                cm.guard_external(c,key,r[-1],False)
+                cm.guard_external(c,key,r[-1],tag=='CP1')
         if uid not in rows:
             cm.require(not c.execute('select 1 from events where scope=? and id=?',(scope,uid)).fetchone())
         supplied[uid]=r
@@ -201,8 +218,9 @@ def process(c,action,tag,args,raw,save=False):
             cm.guard_external(c,key,row[-1],tag=='CP1')
     if save:
         if wire_ids:
-            c.execute('create table if not exists cm3_wire(id text primary key,digest text not null)')
-            c.executemany('insert into cm3_wire values(?,?) on conflict(id) do nothing',wire_ids.items())
+            table=WIRE_TABLE[tag]
+            c.execute(f'create table if not exists {table}(id text primary key,digest text not null)')
+            c.executemany(f'insert into {table} values(?,?) on conflict(id) do nothing',wire_ids.items())
         now=datetime.datetime.now(datetime.timezone.utc).isoformat()
         c.executemany('insert into events values(?,?,?,?,?,?,?,?,?,?) on conflict(scope,id) do update set checked=excluded.checked',
                       ((SCOPES[tag],*row,now,now) for row in supplied.values()))

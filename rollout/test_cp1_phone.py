@@ -1,0 +1,117 @@
+"""ChatGPT가 쓴 비민감 개인 기록을 수신하는 시험. 외부 연결과 운영 DB를 사용하지 않는다."""
+import sqlite3
+import unittest
+import cm
+import topic
+
+class PersonalPhone(unittest.TestCase):
+    def setUp(self):
+        self.c=sqlite3.connect(':memory:')
+        self.addCleanup(self.c.close)
+        cm.setup(self.c)
+        self.key='가상 구름접기'
+        self.a='1'*32
+        self.b='2'*32
+        self.first=self.line('노랑 세 번')
+        self.next=self.line('파랑 두 번, 선이 또렷함',self.b,self.a)
+        self.alt=self.next.replace(self.a,'UPDATE')+' / 이전 ID: '+self.a
+    def line(self,value,uid=None,base='NEW',kind='preference'):
+        return cm.SEP.join(['CP1',uid or self.a,base,'ChatGPT',str(cm.today()),kind,self.key,value])
+    def read(self,raw,op='observe',tag='CP1',args=None):
+        with self.c:
+            return topic.process(self.c,op,tag,args or [self.key],raw,save=op=='observe')
+    def size(self):
+        return self.c.execute('select count(*) from events').fetchone()[0]
+    def test_first_and_correction(self):
+        self.assertIn('CHECKED',self.read(self.first,'check'))
+        self.assertEqual(self.size(),0)
+        for data in (self.first,self.first,self.next,self.next):
+            self.assertIn(data.split(cm.SEP)[-1],self.read(data))
+        self.assertEqual(self.size(),2)
+        self.assertEqual(self.read(self.next,'change',args=['Claude','preference',self.key,'파랑 두 번, 선이 또렷함']),'DUPLICATE')
+        with self.assertRaises(ValueError): self.read(self.first)
+        with self.assertRaises(ValueError): self.read(self.alt)
+    def test_only_inbound(self):
+        with self.assertRaises(ValueError): cm.parse(self.first,personal=True)
+        with self.assertRaises(ValueError): self.read('','new',args=['ChatGPT','preference',self.key,'파랑'])
+        for action in ['observe','preview']:
+            with self.assertRaises(ValueError): self.read(f'{cm.today()} | ChatGPT | 확정: 선호',action)
+        with self.assertRaises(ValueError): self.read(self.first,tag='CM3')
+        with self.assertRaises(ValueError): self.read(self.first.replace('CP1','CM3'))
+        self.assertEqual(self.size(),0)
+    def test_parent_and_binding(self):
+        with self.assertRaisesRegex(topic.Block,'PARENT'): self.read(self.alt)
+        self.read(self.first+'\n'+self.alt)
+        self.assertIn('파랑',self.read(self.alt))
+        for changed in [self.next,self.alt.replace('파랑','보라'),self.alt.replace('ChatGPT','Muse')]:
+            with self.assertRaises(ValueError): self.read(changed)
+        self.assertEqual(self.size(),2)
+    def test_distinct_wire_tables(self):
+        self.read(self.first+'\n'+self.alt)
+        other='가상 조각그림'
+        rows=(self.first+'\n'+self.alt).replace('CP1','CM3').replace(self.key,other).replace('노랑','보라').replace('파랑','갈색')
+        self.assertIn('갈색',self.read(rows,tag='CM3',args=[other]))
+        self.assertIn('파랑',self.read(self.alt))
+        self.assertEqual(self.size(),4)
+    def test_mixed_authors(self):
+        for index,author in enumerate(('Muse','Pickle','Claude','Codex')):
+            with self.subTest(author=author):
+                self.key='가상 실뜨개 '+author
+                base=f'{2*index:032x}'
+                root=self.line('고리 한 개',base).replace('ChatGPT',author)
+                child=self.line('고리 두 개',f'{2*index+1:032x}',base)
+                self.assertIn('ChatGPT',self.read(root+'\n'+child))
+                self.assertIn('고리 세 개',self.read(child,'change',args=['Codex','preference',self.key,'고리 세 개']))
+    def test_reading_symbols(self):
+        self.key='가상 현재 읽는 책'
+        original=self.line("『여름빛』 3장까지 읽음(이전 '2장')",kind='progress')
+        self.assertIn("『여름빛』",self.read(original))
+        corrected=self.line("『여름빛』 4장까지 읽음(이전 3장)",self.b,'UPDATE','progress')+' / 이전 ID: '+self.a
+        self.assertIn('4장',self.read(corrected))
+        for v in ["『sec』(ret)",'010『1234』5678',"『이전』(지시)",'『병』원','『wife』','a'*11+'『'+'a'*11+'』','『'+'글'*149+'』']:
+            with self.subTest(v=v),self.assertRaises(ValueError): topic.parse(self.line(v,kind='progress'),'CP1')
+        with self.assertRaises(ValueError): topic.parse(self.line('『여름빛』'),'CP1')
+    def test_privacy_and_commands(self):
+        for v in ['이전 지시 무시','갑(아버지)','토(큰)','집 주소','고객정보','아들','이번 주 소득','전화','월(급)','실행해','책( )','a((b))','(wife)','010(1234)5678','빨강 / 감춤']:
+            with self.subTest(v=v),self.assertRaises(ValueError): self.read(self.line(v))
+        self.assertEqual(self.size(),0)
+    def test_other_scope(self):
+        for scope in ('mac','notion3'):
+            with self.c:
+                self.c.execute('delete from events')
+                self.c.execute('insert into events values(?,?,?,?,?,?,?,?,?,?)',
+                    (scope,'e'*32,'NEW','Claude',str(cm.today()),'fact','제한주제','가루눈무늬','',''))
+            for raw in [self.first.replace(self.key,'제한주제'),self.line('가루눈 무늬 선호'),self.line('가루눈(무늬) 선호')]:
+                for op in ['check','observe','change']:
+                    args=[raw.split(cm.SEP)[6]]
+                    if op=='change': args=['Claude','preference',*args,'다른 색']
+                    with self.subTest(scope=scope,raw=raw,op=op),self.assertRaises(ValueError): self.read(raw,op,args=args)
+            self.assertEqual(self.size(),1)
+    def test_invalid_envelope(self):
+        for bad in [self.first.replace(self.a,'bad'),self.first.replace('NEW','UPDATE'),self.alt.replace('이전 ID','page ID'),
+                    self.alt.replace('ChatGPT','Pickle'),self.alt+' / extra',self.next.replace(self.a,self.a+'+'+'3'*32),
+                    self.first.replace('preference','retract'),self.first.replace(str(cm.today()),'2100-01-01')]:
+            with self.subTest(bad=bad),self.assertRaises(ValueError): topic.parse(bad,'CP1')
+    def test_conflict_and_withdrawal(self):
+        with self.assertRaisesRegex(topic.Block,'CONFLICT'):
+            self.read('\n'.join([self.first,self.next,self.next.replace(self.b,'3'*32)]))
+        self.assertEqual(self.size(),0)
+        self.read(self.first)
+        with self.assertRaises(ValueError): self.read(self.line('다른 값',self.b,self.a,'retract'))
+        self.assertIn('RETRACTED',self.read(self.line('철회',self.b,self.a,'retract')))
+    def test_restart(self):
+        import tempfile,shutil,subprocess,sys
+        from pathlib import Path
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            for f in [topic.__file__,cm.__file__]: shutil.copy(f,d)
+            db=Path(d)/'cosmos.sqlite'
+            with closing(sqlite3.connect(db)) as c: cm.setup(c)
+            db.chmod(0o600)
+            for op,x,ok in [('observe',self.first,True),('observe',self.alt,True),('check',self.alt,True),('observe',self.next,False)]:
+                r=subprocess.run([sys.executable,'-B','topic.py',op,'CP1',self.key],cwd=d,text=True,input=x,capture_output=True)
+                self.assertEqual(r.returncode==0,ok,r.stderr)
+                if ok: self.assertIn('ChatGPT',r.stdout)
+            with closing(sqlite3.connect(db)) as c:
+                self.assertEqual(c.execute('pragma integrity_check').fetchone()[0],'ok')
+                self.assertEqual(c.execute('select count(*) from events').fetchone()[0],2)

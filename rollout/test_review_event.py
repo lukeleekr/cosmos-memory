@@ -106,7 +106,8 @@ class Review(unittest.TestCase):
     def test_public_web_label(self):
         raw=cm.SEP.join(['CM3','a'*32,'NEW','ChatGPT',cm.today().isoformat(),'decision','가상 문서','최종 시안'])
         self.assertEqual(topic.parse(raw,'CM3')[2],'ChatGPT')
-        self.assertRaises(ValueError,topic.parse,'CP1'+raw[3:],'CP1')
+        self.assertEqual(topic.parse('CP1'+raw[3:],'CP1')[2],'ChatGPT')
+        self.assertRaises(ValueError,cm.parse,'CP1'+raw[3:],personal=True)
         self.assertRaises(ValueError,topic.parse,raw.replace('최종 시안','가족 건강'),'CM3')
         self.assertRaises(ValueError,topic.process,self.c,'new','CM3',['ChatGPT','decision','가상 문서','최종 시안'],'')
     def test_verified_historical_comment(self):
