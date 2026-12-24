@@ -29,6 +29,16 @@ Read back the row, check both links when applicable and verify one latest record
 
 [필드 형식과 정정 절차](protocol.md)를 함께 적용한다. 모델이 규칙을 이해해도 도구를 생략할 수 있다. 대화에서 기억한다고 답하는 것만으로 저장을 판정하지 않는다.
 
+## CM3 신규 저장 보류 후 바꾼 검색 규칙
+
+ChatGPT의 압축 지침에서 검색과 기록에 관한 문단을 아래처럼 바꿨다. 기존 지침에 덧붙이면 이전 중단 규칙과 충돌할 수 있다. 먼저 개인정보 제외 규칙과 DB 및 데이터 소스 확인 절차를 적용한다. 이 문단만으로는 저장 대상을 정할 수 없다.
+
+```text
+notion-search data_source_url=collection://<source ID> by distinctive name. Ignore clearly unrelated hits. Recheck core name/spacing. Fetch candidates. Follow 후속. Stop and report wrong/missing IDs, errors, partial results, gaps, ambiguity, conflicts, withdrawal or missing known saves. Complete search with no matching topic means add ONE row with NEW, omit 이전. Skip duplicates. Append changes under same 주제 with 이전 linked to prior page. Never overwrite.
+```
+
+관련 없는 결과만 나왔다면 핵심 이름과 띄어쓰기를 다시 확인한다. 예전에 저장한 사실을 알고 있는데 검색에서 찾지 못했다면 새로 쓰지 않는다. 막 저장한 행이 검색에 나오기 전에는 원본 링크를 확인하고 중복 시도를 피한다.
+
 ## 아이폰 시험 때 적용한 지침의 공개 사본
 
 아래에서 실제 대상 ID 두 곳만 예시로 바꿨다. 원래 요청과 실제 결과를 비교하기 위한 기록이다. 두 DB에 모두 쓰도록 한 과거 지침을 시험할 당시 Mac에서 ChatGPT의 CP1 행을 받지 못했고, 자동 실행과 형식 준수에도 실패 사례가 있었다. Notion 쓰기를 수행할 수 있다는 사실만으로 성공으로 판정하지 않는다.
