@@ -40,6 +40,11 @@ def parse(line,local=False,personal=False,*,public_topic=False,cp1_topic=False):
         if agent=='ChatGPT':
             ref=parent
     require(re.fullmatch(ref,uid) and (base=='NEW' or re.fullmatch(parent+r'(?:[+]'+parent+r'){0,7}',base)))
+    if cp1_topic:
+        for ident in (uid,*base.split('+')):
+            if len(ident)==8:
+                require(not ident.isdigit())
+                check(ident,8)
     if personal:
         require(agent in ('Muse','Pickle','Claude','Codex') or ((public_topic or cp1_topic) and agent=='ChatGPT'))
         require(re.fullmatch(r'[가-힣A-Za-z0-9 .,]+',key+' '+val))

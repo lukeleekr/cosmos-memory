@@ -196,7 +196,10 @@ def process(c,action,tag,args,raw,save=False):
     rows,supplied,heads=validate(c,tag,key,raw,action=='resolve',wire_ids,withdraw_only=withdrawing)
     if write:
         if len(heads)==1:
-            if heads[0][4:]==(kind,key,val):return 'DUPLICATE'
+            old_kind,old_key,old_value=heads[0][4:]
+            # 수신한 원문은 유지하고 취미 선호의 중복 비교만 표준 종류로 한다.
+            if tag=='CP1' and old_kind=='hobby': old_kind='preference'
+            if (old_kind,old_key,old_value)==(kind,key,val):return 'DUPLICATE'
         if kind!='retract':
             privacy(c,tag,key)
             cm.guard_external(c,key,val,tag=='CP1')

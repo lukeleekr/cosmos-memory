@@ -179,3 +179,32 @@ class PersonalPhone(unittest.TestCase):
         self.assertIn('파랑',self.read(self.alt.replace(self.a,'8tc5ny6r')))
         with self.assertRaises(ValueError): self.read(self.next.replace(self.a,'8tc5ny6r'))
         with self.assertRaises(ValueError): self.read(root.replace(self.key,'새 가상무늬'),args=['새 가상무늬'])
+
+    def test_short_id_privacy(self):
+        for uid in ['19900101','password','a7secret','1234567x','token735']:
+            for row in [self.line('고리',uid),self.line('이음',self.b,uid)]:
+                with self.subTest(uid=uid),self.assertRaises(ValueError): topic.parse(row,'CP1')
+    def test_short_hobby_duplicate_and_withdrawal(self):
+        value='고리 세 개(가상 자료)'
+        root=self.line(value,'7xk3wq9z',kind='hobby')
+        self.read(root)
+        self.assertEqual(self.read(root,'change',args=['Codex','preference',self.key,value]),'DUPLICATE')
+        self.assertIn('RETRACTED',self.read(self.line('철회','w3q0et72','7xk3wq9z','retract')))
+        self.assertEqual(self.size(),2)
+    def test_mixed_parent_resolution(self):
+        root=self.line('선호','7xk3wq9z',kind='hobby')
+        self.read(root)
+        v1=self.line('정정안','w3q0et72','7xk3wq9z','hobby')
+        v2=self.line('다른 정정안',self.b,'7xk3wq9z').replace('ChatGPT','Pickle')
+        raw=v1+'\n'+v2
+        result=self.read(raw,'resolve',args=['Claude','preference',self.key,'확정한 안'])
+        self.assertEqual(result.split(cm.SEP)[2],self.b+'+w3q0et72')
+        self.assertIn('확정한 안',self.read(raw+'\n'+result))
+    def test_short_hobby_scope(self):
+        for scope in ('mac','notion3'):
+            with self.c:
+                self.c.execute('delete from events')
+                self.c.execute('insert into events values(?,?,?,?,?,?,?,?,?,?)',
+                    (scope,'d'*32,'NEW','Claude',str(cm.today()),'fact','한정제목','여름소품','',''))
+            with self.assertRaises(ValueError): self.read(self.line('여름(소품)','7xk3wq9z',kind='hobby'))
+            self.assertEqual(self.size(),1)
