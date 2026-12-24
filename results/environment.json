@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-12-24T18:59:13.820604+09:00",
+  "platform": "Darwin",
+  "python": "3.12.12",
+  "sqlite": "3.50.4",
+  "cryptography": "46.0.5",
+  "playwright": "1.58.0",
+  "source_commit": "5fd06f8e4a89e685edb7d0f0688fd3d740ca4260",
+  "suites": [
+    "core",
+    "lab",
+    "trace",
+    "browser"
+  ],
+  "scale_source_commit": "10cdea1f051ad9f5139555e5f913394b34b9783c"
+}
