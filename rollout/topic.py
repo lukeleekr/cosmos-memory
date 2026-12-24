@@ -26,7 +26,55 @@ def privacy(c,tag,key):
             tokens=[t for t in tokens if t!='현재']
         if q in fold(name) or fold(name) in q or any(t in q for t in tokens): raise Block('PRIVACY')
 
+# CM3에 실제로 들어온 두 형식만 추가로 읽는다. 일반 발화를 파싱하지 않는다.
+PIPE = re.compile(r'(\d{4}-\d{2}-\d{2}) (\\?\|) ChatGPT \2 (확정: .+)')
+def phone_parts(parts):
+    fields=list(parts)
+    if len(fields)==9:
+        parent=re.fullmatch(r'이전 ID: ([0-9a-f]{32})',fields.pop())
+        cm.require(parent and fields[2]=='UPDATE')
+        fields[2]=parent[1]
+    cm.require(len(fields)==8 and fields[0]=='CM3' and fields[3]=='ChatGPT'
+               and fields[5] in ('fact','progress','preference','decision'))
+    value=fields[7]
+    cm.check(value,150)
+    cm.check(fields[6]+' '+value,199)
+    # 괄호로 쪼갠 금칙어·숫자열과 괄호 안 독립 단어를 모두 검사한다.
+    cm.require(re.fullmatch(r'(?:[^()]|\([^()]*[^()\s][^()]*\))*',value))
+    for variant in (value.replace('(','').replace(')',''),
+                    ' '.join(value.replace('(',' ').replace(')',' ').split())):
+        row=cm.parse(cm.SEP.join(['CP1']+fields[1:7]+[variant]),personal=True,public_topic=True)
+    return row[:-1]+(value,)
+
+def preview(c,tag,key,raw):
+    cm.require(tag=='CM3' and len(raw)<=LIMIT)
+    match=PIPE.fullmatch(raw.removesuffix('\n'))
+    cm.require(match and not c.execute(
+        "select 1 from events where scope='notion3' and topic=?",(key,)).fetchone())
+    value=match[3]
+    cm.require(len(value)<=150 and re.fullmatch(r'[가-힣A-Za-z0-9 .,():]+',value))
+    clean=value.replace(':','.')
+    # 형식 검사에만 임시 필드를 쓴다. ID나 버전을 발급·반환·저장하지 않는다.
+    phone_parts(['CM3','0'*32,'NEW','ChatGPT',match[1],'decision',key,clean])
+    phone_parts(['CM3','0'*32,'NEW','ChatGPT',match[1],'decision',key,value.replace(':','')])
+    cm.guard_external(c,key,clean,False)
+    return 'UNVERSIONED READ ONLY. NOT CACHED. '+value
+
+def wire(c,uid,row,text,known):
+    # 구형 8칸은 저장된 필드로 원문을 재구성한다. 다른 표기는 최초 수신 해시로 고정한다.
+    canonical=cm.SEP.join(('CM3',*row))
+    exists=c.execute("select 1 from sqlite_master where type='table' and name='cm3_wire'").fetchone()
+    stored=c.execute('select digest from cm3_wire where id=?',(uid,)).fetchone() if exists else None
+    digest=hashlib.sha256(text.encode()).hexdigest()
+    if stored:
+        cm.require(known and stored[0]==digest)
+    elif known:
+        cm.require(text==canonical)
+    return digest if text!=canonical else None
+
 def parse(line,tag):
+    if tag=='CM3' and PIPE.fullmatch(line):
+        raise Block('UNVERSIONED')
     cm.require(line.startswith(tag+cm.SEP))
     # 일반 Claude가 독서 진도에 사용하는 책제목 괄호와 인용부호만 검증용으로 바꾼다.
     # 원문을 보존해 같은 ID의 표기만 달라져도 변경을 탐지한다.
@@ -44,6 +92,9 @@ def parse(line,tag):
             row=cm.parse(cm.SEP.join(parts[:7]+[normalized]),personal=True)
             cm.parse(cm.SEP.join(parts[:7]+[value.translate(str.maketrans('', '', "『』'"))]),personal=True)
             return row[:-1]+(value,)
+    if tag=='CM3' and len(parts) in (8,9) and parts[3]=='ChatGPT' and (
+            len(parts)==9 or '(' in parts[7] or ')' in parts[7]):
+        return phone_parts(parts)
     # 웹 작성자 표기는 공개 가능한 주제의 출처에만 사용한다. 권한을 부여하지 않는다.
     return cm.parse('CP1'+line[3:],personal=True,public_topic=(tag=='CM3'))
 
@@ -60,7 +111,7 @@ def plan(c,tag,query):
     return dict(data_source_url='collection://'+SOURCES[tag],query=query,max_highlight_length=0,
                 local_titles=names,local_partial=len(names)>5)
 
-def validate(c,tag,key,raw,resolve=False):
+def validate(c,tag,key,raw,resolve=False,wire_ids=None):
     cm.require(tag in SOURCES and len(raw)<=LIMIT)
     cm.check(key,48)
     scope=SCOPES[tag]
@@ -72,6 +123,12 @@ def validate(c,tag,key,raw,resolve=False):
         r=parse(text,tag)
         uid=r[0]
         cm.require(r[5]==key and uid not in supplied and rows.get(uid,r)==r)
+        if tag=='CM3' and r[2]=='ChatGPT':
+            digest=wire(c,uid,r,text,uid in prior)
+            if digest and wire_ids is not None:
+                wire_ids[uid]=digest
+            if uid not in prior and r[4]!='retract':
+                cm.guard_external(c,key,r[-1],False)
         if uid not in rows:
             cm.require(not c.execute('select 1 from events where scope=? and id=?',(scope,uid)).fetchone())
         supplied[uid]=r
@@ -84,9 +141,12 @@ def validate(c,tag,key,raw,resolve=False):
     return rows,supplied,heads
 
 def process(c,action,tag,args,raw,save=False):
-    cm.require(action in ('lookup','withdraw_lookup','check','observe','new','change','resolve') and tag in SOURCES)
+    cm.require(action in ('lookup','withdraw_lookup','preview','check','observe','new','change','resolve') and tag in SOURCES)
     cm.require(not save or action=='observe')
     c.execute('begin immediate' if save else 'begin')
+    if action=='preview':
+        key,=args
+        return preview(c,tag,key,raw)
     if action=='withdraw_lookup':
         key,=args
         cm.require(c.execute('select 1 from events where scope=? and topic=?',(SCOPES[tag],key)).fetchone())
@@ -102,7 +162,8 @@ def process(c,action,tag,args,raw,save=False):
         cm.require((action=='new')==(not raw.strip()))
         cm.require(kind!='retract' or (action!='new' and val=='철회'))
     else: key,=args
-    rows,supplied,heads=validate(c,tag,key,raw,action=='resolve')
+    wire_ids={}
+    rows,supplied,heads=validate(c,tag,key,raw,action=='resolve',wire_ids)
     if write:
         if len(heads)==1:
             if heads[0][4:]==(kind,key,val):return 'DUPLICATE'
@@ -132,6 +193,9 @@ def process(c,action,tag,args,raw,save=False):
             privacy(c,tag,key)
             cm.guard_external(c,key,row[-1],tag=='CP1')
     if save:
+        if wire_ids:
+            c.execute('create table if not exists cm3_wire(id text primary key,digest text not null)')
+            c.executemany('insert into cm3_wire values(?,?) on conflict(id) do nothing',wire_ids.items())
         now=datetime.datetime.now(datetime.timezone.utc).isoformat()
         c.executemany('insert into events values(?,?,?,?,?,?,?,?,?,?) on conflict(scope,id) do update set checked=excluded.checked',
                       ((SCOPES[tag],*row,now,now) for row in supplied.values()))
