@@ -11,7 +11,7 @@ VERIFIED_193='8a61c6f937b63c3a169ef35265309d6bbc5da771003266dcc9364c2e3424b191'
 READING_QUERIES={'책','지금 읽는 책','요즘 읽는 책','읽는 책','무슨 책','무슨 책 읽어','지금 무슨 책 읽어','내가 지금 무슨 책 읽어'}
 class Block(ValueError): pass
 
-def privacy(c,tag,key):
+def privacy(c,tag,key,*,receiving=False):
     try:
         parse(cm.SEP.join((tag,'0'*32,'NEW','Codex',cm.today().isoformat(),'fact',key,'검사')),tag)
     except ValueError:
@@ -21,6 +21,9 @@ def privacy(c,tag,key):
     scopes=('mac','personal') if tag=='CM3' else ('mac','notion3')
     for scope,name in c.execute('select distinct scope,topic from events where scope in (?,?)',scopes):
         tokens=[fold(t) for t in name.split() if len(fold(t))>=2 and t!='가상']
+        # 내부 수신 검사에서만 CP1의 일반 분류어를 제외한다. 외부 검색과 Mac 전용 검사는 유지한다.
+        if receiving and scope=='personal' and re.fullmatch(r'가상 [가-힣A-Za-z0-9]{2,20} 프로젝트',key):
+            tokens=[t for t in tokens if t!='프로젝트']
         # 독서 상태의 공통 접두어만 제외한다. Mac 전용 주제는 그대로 검사한다.
         if scope=='personal' and name in (READING,'가상 '+READING):
             tokens=[t for t in tokens if t!='현재']
@@ -51,6 +54,7 @@ def preview(c,tag,key,raw):
     match=PIPE.fullmatch(raw.removesuffix('\n'))
     cm.require(match and not c.execute(
         "select 1 from events where scope='notion3' and topic=?",(key,)).fetchone())
+    privacy(c,tag,key,receiving=True)
     value=match[3]
     cm.require(len(value)<=150 and re.fullmatch(r'[가-힣A-Za-z0-9 .,():]+',value))
     clean=value.replace(':','.')
@@ -58,7 +62,7 @@ def preview(c,tag,key,raw):
     phone_parts(['CM3','0'*32,'NEW','ChatGPT',match[1],'decision',key,clean])
     phone_parts(['CM3','0'*32,'NEW','ChatGPT',match[1],'decision',key,value.replace(':','')])
     cm.guard_external(c,key,clean,False)
-    return 'UNVERSIONED READ ONLY. NOT CACHED. '+value
+    return 'UNVERSIONED READ ONLY. NOT CACHED. '+match[1]+' / '+value
 
 def wire(c,uid,row,text,known):
     # 구형 8칸은 저장된 필드로 원문을 재구성한다. 다른 표기는 최초 수신 해시로 고정한다.
@@ -127,7 +131,10 @@ def validate(c,tag,key,raw,resolve=False,wire_ids=None):
             digest=wire(c,uid,r,text,uid in prior)
             if digest and wire_ids is not None:
                 wire_ids[uid]=digest
-            if uid not in prior and r[4]!='retract':
+            if r[4]=='retract':
+                cm.require(r[-1]=='철회' and r[1]!='NEW')
+            elif uid not in prior:
+                privacy(c,tag,key,receiving=True)
                 cm.guard_external(c,key,r[-1],False)
         if uid not in rows:
             cm.require(not c.execute('select 1 from events where scope=? and id=?',(scope,uid)).fetchone())
@@ -184,13 +191,13 @@ def process(c,action,tag,args,raw,save=False):
     if not heads: return 'UNKNOWN'
     # 새로 받는 데이터도 검사한다. 이미 기억한 주제의 철회만 별도 처리한다.
     if heads[0][4]!='retract':
-        privacy(c,tag,key)
+        privacy(c,tag,key,receiving=True)
     known={r[0] for r in c.execute('select id from events where scope=? and topic=?',(SCOPES[tag],key))}
     for row in supplied.values():
         if row[4]=='retract':
             cm.require(row[-1]=='철회' and row[1]!='NEW')
-        elif row[0] not in known:
-            privacy(c,tag,key)
+        elif row[0] not in known and row[2]!='ChatGPT':
+            privacy(c,tag,key,receiving=True)
             cm.guard_external(c,key,row[-1],tag=='CP1')
     if save:
         if wire_ids:

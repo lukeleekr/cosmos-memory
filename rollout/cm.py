@@ -18,7 +18,7 @@ def require(cond):
 def check(s,limit,local=False):
     norm=unicodedata.normalize('NFKC',s)
     compact=re.sub(r'[\W_]','',norm)
-    require(not re.search(r'\d(?:[. ()+-]*\d){9,}',norm))
+    require(not re.search(r'\d(?:[., ()+-]*\d){9,}',norm))
     require(0<len(s)<=limit and s==s.strip() and s==norm and
             re.fullmatch(r'[가-힣A-Za-z0-9 .,()·%+?-]+',s) and
             compact and not BLOCK.search(compact) and not re.search(r'[a-zA-Z0-9]{22,}|\d{7,}|\d{2,3}[ -]\d{3,4}[ -]\d{4}',norm) and (local or not PRIVATE.search(compact)))
@@ -36,7 +36,7 @@ def parse(line,local=False,personal=False,*,public_topic=False):
         require(agent in ('Muse','Pickle','Claude','Codex') or (public_topic and agent=='ChatGPT'))
         require(re.fullmatch(r'[가-힣A-Za-z0-9 .,]+',key+' '+val))
         require(not re.search(r'아파|아프|아픔|아팠|다쳤|다쳐|다치|진통|통원|입원|불편한허리|허리디스크|두통|복통|항암|기침|우울|알러지|치과|의사에게|수면제|생리통|backache|backpain|injur|painful|illness|chronic|headache|allergy|sick|당뇨|암진단|투약|알레르기|불면|임신|치료|체중|수면장애|증상|통증|약물|정신과|불안장애|퇴직금|적금|통장|저축|빚|투자액|보유주식|신용|딸|아들|아빠|엄마|배우자|어머니|아버지|손주|친척|연인|아이와|직장|거주|diabet|daughter|allerg|health|medicat|savings|spouse|pregnan|미성년|아이의|자녀|자택|학교명|전화|이메일|좌표|실명|환자|보험|처방|집주소|개인번호|medical|child|family|phone|e메일|mortgage|password|income|location|diagnos|passport|creditcard',re.sub(r'[\W_]','',key+val),re.I))
-        require(not re.search(r'\b(?:wife|son|father|mother|husband|dad|mom|kid|kids)\b',key+' '+val,re.I))
+        require(not re.search(r'(?<![A-Za-z])(?:wife|son|father|mother|husband|dad|mom|kid|kids)(?![A-Za-z])',key+' '+val,re.I))
     require(agent in AGENTS and kind in KINDS and dt.date.fromisoformat(day)<=today())
     require(len(day)==10 and day==dt.date.fromisoformat(day).isoformat())
     check(key,48,local); check(val,150,local)

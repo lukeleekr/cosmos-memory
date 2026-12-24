@@ -76,3 +76,45 @@ class Phone(unittest.TestCase):
             with self.assertRaises(ValueError): self.runrow(bad,'preview')
         with self.assertRaises(ValueError): self.runrow(self.pipe,'preview','CP1')
         self.assertEqual(self.size(),0)
+    def test_new_process_with_wire_format(self):
+        from pathlib import Path
+        from contextlib import closing
+        import tempfile,shutil,subprocess,sys
+        with tempfile.TemporaryDirectory() as folder:
+            for f in (cm.__file__,topic.__file__):
+                shutil.copy(f,folder)
+            path=Path(folder)/'cosmos.sqlite'
+            with closing(sqlite3.connect(path)) as test_db:
+                cm.setup(test_db)
+            path.chmod(0o600)
+            def process(op,x):
+                return subprocess.run([sys.executable,'-B','topic.py',op,'CM3',self.key],
+                    cwd=folder,text=True,capture_output=True,input=x)
+            self.assertIn('CACHED',process('observe',self.root).stdout)
+            self.assertIn('CACHED',process('observe',self.update).stdout)
+            self.assertIn('2318',process('check',self.update).stdout)
+            self.assertNotEqual(process('observe',self.normal).returncode,0)
+            with closing(sqlite3.connect(path)) as test_db:
+                self.assertEqual(test_db.execute('select count(*) from events').fetchone()[0],2)
+                self.assertEqual(test_db.execute('pragma integrity_check').fetchone()[0],'ok')
+    def test_guard_regressions(self):
+        for x in ['010, 1234, 5678','wife가','문구(010, 1234, 5678)','문구(wife가)']:
+            with self.subTest(x=x),self.assertRaises(ValueError):
+                self.runrow(self.make('3'*32,'NEW',x))
+            with self.assertRaises(ValueError): self.runrow(self.pipe+x,'preview')
+        self.assertIn(str(cm.today()),self.runrow(self.pipe,'preview'))
+        self.runrow(self.root)
+        with self.assertRaises(ValueError): self.runrow(self.normal.replace('decision','retract'))
+        self.assertEqual(self.size(),1)
+    def test_scope_on_preview_and_receive(self):
+        with self.c: cm.process(self.c,'local',[],'Claude / fact / 별종이 내용 / 비공개')
+        with self.assertRaises(ValueError): self.runrow(self.pipe,'preview')
+        with self.assertRaises(ValueError): self.runrow(self.root)
+    def test_generic_cross_scope_word(self):
+        with self.c:
+            self.c.execute('insert into events values(?,?,?,?,?,?,?,?,?,?)',
+                ('personal','a'*32,'NEW','Muse',str(cm.today()),'fact','가상 봄날 프로젝트','초록빛','',''))
+        with self.assertRaises(ValueError): topic.plan(self.c,'CM3',self.key)
+        self.assertIn('CACHED',self.runrow(self.root))
+        self.key='가상 봄날 프로젝트'
+        with self.assertRaises(ValueError): self.runrow(self.pipe,'preview')
