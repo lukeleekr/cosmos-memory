@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" role="img" aria-labelledby="title desc">
+<title id="title">Cosmos Memory · Field guide</title>
+<desc id="desc">Alfred delegates a task to Codex and receives the result.</desc>
+<defs>
+  <radialGradient id="sky" cx="82%" cy="52%" r="85%"><stop stop-color="#143c48"/><stop offset=".56" stop-color="#102536"/><stop offset="1" stop-color="#0a1420"/></radialGradient>
+  <pattern id="skygrid" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M45 0H0V45" fill="none" stroke="#a5dfd2" stroke-opacity=".095"/><circle r="1.7" fill="#b8e9e2" opacity=".19"/></pattern>
+  <pattern id="stars" width="243" height="157" patternUnits="userSpaceOnUse"><g fill="#d8f6f2"><circle cx="13" cy="22" r="1"/><circle cx="111" cy="45" r="1.6"/><circle cx="56" cy="107" r="1"/><circle cx="177" cy="142" r="1"/><circle cx="209" cy="85" r=".9"/></g></pattern>
+  <linearGradient id="planet" x1="0" y1=".3" x2="1" y2=".6"><stop stop-color="#ffe6ba"/><stop offset=".55" stop-color="#faad74"/><stop offset="1" stop-color="#b95b55"/></linearGradient>
+  <clipPath id="disc"><circle r="33"/></clipPath>
+  <g id="packet"><circle r="12" fill="currentColor" opacity=".14"/><circle r="5" fill="currentColor"/><circle r="2" fill="white"/></g>
+  <style>
+    .signal {animation:travel 5s cubic-bezier(.5,0,.5,1) infinite;offset-rotate:0deg}
+    .emit {offset-path:path('M557 144 Q608 32 736 81');color:#7bf4d2}
+    .reply{offset-path:path('M767 98 C977 35 1042 132 934 186');color:#ffd79f;animation-delay:-2s}
+    .return{offset-path:path('M908 210 C790 275 633 232 563 162');color:#b9bcff;animation-delay:-3.7s}
+    .wheel {transform-origin:747px 149px; animation:orbit 44s linear infinite}
+    @keyframes travel{0%{offset-distance:0%;opacity:0}12%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+    @keyframes orbit{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.signal{animation:none;offset-distance:50%}.wheel{animation:none}}
+  </style>
+</defs>
+<rect width="1080" height="300" rx="22" fill="url(#sky)"/>
+<rect x="465" width="615" height="300" rx="22" fill="url(#skygrid)"/>
+<rect width="1080" height="300" fill="url(#stars)" opacity=".4"/>
+<g font-family="ui-monospace,monospace" letter-spacing="3">
+<text x="44" y="64" fill="#81efcf" font-size="17">FIELD GUIDE  /  02</text>
+<text x="42" y="143" fill="#fffaed" font-family="Georgia,serif" font-size="67" letter-spacing="-3">Cosmos <tspan font-style="italic">Memory</tspan></text>
+<path d="M46 180h355" stroke="#42727a"/>
+<text x="46" y="220" fill="#b5d5dc" font-size="17" letter-spacing="2">RECALL  •  HAND OFF  •  REVIEW</text>
+</g>
+<g fill="none" stroke-width="2">
+<path d="M557 144 Q608 32 736 81" stroke="#63c9b5"/>
+<path d="M767 98 C977 35 1042 132 934 186" stroke="#e1ac77"/>
+<path d="M908 210 C790 275 633 232 563 162" stroke="#989edb" stroke-dasharray="6 6"/>
+</g>
+<g class="wheel" fill="none" stroke="#96d2ce" opacity=".46"><circle cx="747" cy="149" r="137" stroke-dasharray="2 8"/><path d="M610 149h8m258 0h8M747 12v8m0 258v8"/><circle cx="610" cy="149" r="3" fill="#a1efdf"/></g>
+<g transform="translate(747 149) rotate(-19)"><circle r="33" fill="url(#planet)"/><g clip-path="url(#disc)" fill="none" stroke="#883c48" stroke-width="5" opacity=".3"><path d="M-37 -20Q8 1 40 -18M-36 -10Q0 10 40 -8M-40 8Q-10 30 40 11"/></g><path d="M-31 -6C-102 -1 6 32 52 6Q68 -4 31 -6" stroke="#ffe0aa" stroke-width="3" fill="none"/></g>
+<g class="signal emit"><use href="#packet"/></g><g class="signal reply"><use href="#packet"/></g><g class="signal return"><use href="#packet"/></g>
+<g fill="#102332" stroke-width="3"><circle cx="555" cy="151" r="14" stroke="#8af1d7"/><circle cx="747" cy="88" r="14" stroke="#ffdaa3"/><circle cx="921" cy="198" r="14" stroke="#c4c3ff"/></g>
+<g font-size="20" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="bold"><text x="540" y="208" fill="#9df0dc">Alfred</text><text x="747" y="54" fill="#ffdaa3">Codex</text><text x="929" y="242" fill="#d5d2ff">Receipt</text></g>
+</svg>
