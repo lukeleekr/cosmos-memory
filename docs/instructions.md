@@ -1,6 +1,6 @@
 # 일반 채팅의 기억 지침
 
-아래는 두 영역의 신규 등록과 정정을 함께 시험하는 영어 지침이다. 실제 연결 권한은 제공하지 않는다. 공개 예시의 두 쌍은 각각 비민감 시험용 Notion DB 페이지와 그 안의 데이터 소스로 바꿔야 한다. 적용 전에는 원래 지침을 보관하고 충돌하는 규칙이 있는지 확인한다. 앱이 도구 사용 승인을 요구하면 개입 여부를 따로 기록한다.
+아래는 압축 전 사용한 영어 지침 예시다. [압축 후 양방향 시험 기록](iphone.md)에는 신규 등록을 보류한 사례도 포함했다. 실제 연결 권한은 제공하지 않는다. 공개 예시의 두 쌍은 각각 비민감 시험용 Notion DB 페이지와 그 안의 데이터 소스로 바꿔야 한다. 적용 전에는 원래 지침을 보관하고 충돌하는 규칙이 있는지 확인한다. 앱이 도구 사용 승인을 요구하면 개입 여부를 따로 기록한다.
 
 ```text
 COSMOS shared memory
@@ -24,7 +24,8 @@ Set 주제 and 기록. Use exactly 8 fields separated by " / ":
 <CP1 or CM3> / <new ID> / <NEW or prior ID> / ChatGPT / <YYYY-MM-DD> / <kind> / <topic> / <full current state and reason>
 Fill all fields. IDs are 32 lowercase hex digits. Use KST and fact, preference, decision or progress. Never use UPDATE. Topic (48 chars) and summary (150) allow Korean, English, digits, spaces, commas and periods only. Keep unchanged details.
 
-Read back the row, check both links when applicable and verify one latest record. Never repeat an uncertain write. Report failures or required approvals. Never claim success without verification.```
+Read back the row, check both links when applicable and verify one latest record. Never repeat an uncertain write. Report failures or required approvals. Never claim success without verification.
+```
 
 [필드 형식과 정정 절차](protocol.md)를 함께 적용한다. 모델이 규칙을 이해해도 도구를 생략할 수 있다. 대화에서 기억한다고 답하는 것만으로 저장을 판정하지 않는다.
 
