@@ -4,7 +4,9 @@
 
 **어제 한 결정을 다른 앱에서 이어갈 수 있을까?** 대화에 참여한 에이전트가 오래 쓸 사실을 고르고, 다음 에이전트는 같은 주제에서 가장 최근에 확정한 내용과 이유를 찾는다. 사람이 매번 요약문을 만들어 옮겨야 한다면 목표를 달성한 것이 아니다.
 
-[동작 원리](docs/protocol.md) · [검사기 소스](rollout/topic.py) · [실험 엔진](lab/memory.py) · [7단계 재생 결과](results/trace.json)
+**[재생 화면 다운로드](https://github.com/lukeleekr/cosmos-memory/raw/refs/heads/main/index.html)** · [동작 원리](docs/protocol.md) · [검사기 소스](rollout/topic.py) · [실험 엔진](lab/memory.py) · [7단계 재생 결과](results/trace.json)
+
+[index.html](index.html)을 저장한 뒤 브라우저로 열면 정정, 중복, 충돌, 철회까지 일곱 장면을 재생할 수 있다. 5년과 10년을 선택하면 조회량과 지연시간이 달라진다. GitHub의 파일 보기에서는 소스가 열린다.
 
 ## 지금 확인된 범위
 

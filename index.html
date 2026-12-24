@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Cosmos Memory · 기록 재생실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a141e;color:#f7f1e5;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1150px;margin:auto;padding:22px 4% 54px}
+header,.controls,.legend,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #30424e;padding-bottom:18px}
+.brand{font:26px Georgia,serif}.brand b{color:#f6bb86;margin-right:8px}
+small,.eyebrow,code{color:#8dddc8;letter-spacing:1.6px;font:12px/1.6 ui-monospace,monospace}
+.eyebrow{margin-top:32px}h1{font-size:clamp(28px,4.3vw,48px);line-height:1.22;letter-spacing:-.05em;margin:12px 0}p{margin:6px 0 22px;color:#b6c8d2}
+button{font:inherit;cursor:pointer;border:1px solid #415964;color:#e5f1f2;background:transparent;border-radius:9px;padding:10px 16px}
+button:hover{background:#223646}button:focus-visible{outline:3px solid #f8bc83;outline-offset:3px}button:disabled{opacity:.38;cursor:default}
+nav{gap:0;margin:24px 0 16px}nav button{flex:1;border-radius:0;border:0;border-bottom:2px solid #374955;color:#a3b5c2;padding:12px 2px;font-size:15px}
+nav button[aria-current=step]{color:#95f7d8;background:#173033;border-color:#88e7c7}
+section{background:#102231;border:1px solid #304350;border-radius:18px;overflow:hidden}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;min-height:330px}
+figure{margin:0;background:radial-gradient(ellipse,#193947,transparent 70%),radial-gradient(#395162 .8px,transparent 1px);background-size:auto,19px 19px;display:grid;align-items:center}
+svg{width:100%;display:block}svg text{text-anchor:middle;fill:#f4f5e4;font-size:16px}svg .mark{font:bold 14px monospace;fill:#081922}
+article{padding:28px;display:flex;flex-direction:column;align-items:flex-start;border-left:1px solid #304350}
+h2{font-size:23px;line-height:1.4;letter-spacing:-.035em;margin:8px 0}
+code{margin-top:auto;border:1px solid #45625f;letter-spacing:.7px;padding:5px 8px;border-radius:5px}
+#state{color:#ffe3be;margin:4px 0 22px}
+.controls{border-top:1px solid #304350;padding:14px 20px}
+#play{color:#0d2325;background:#91e8ce;font-weight:700;min-width:114px}
+#stepno{padding:0 10px;color:#acc5d2;font:14px monospace}
+.dot{animation:appear .45s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes appear{from{opacity:.25;transform:scale(.72)}}
+.edge{stroke-dasharray:6 7;animation:flow 1.2s linear 2}
+@keyframes flow{to{stroke-dashoffset:-52}}
+.legend{margin:36px 0 12px}.legend button{font-size:14px}button[aria-pressed=true]{background:#294354;color:#ffe3be}
+.bench{padding:22px 26px} .track{height:7px;background:#233c4d;border-radius:6px;margin:8px 0 12px}.bar{background:#f6bb86;height:100%;border-radius:6px;transition:width .55s ease}
+#short{background:#94ebcf;min-width:1px}.bench p{margin:10px 0 0;font-size:14px}#stats{font-variant-numeric:tabular-nums}
+details{margin-top:20px;border-bottom:1px solid #334351}summary{cursor:pointer;padding:12px 0}a{color:#9ce7d2}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{border-left:0;border-top:1px solid #304350;padding:18px}figure svg{max-height:235px}nav button{font-size:13px}.controls{padding:12px}.controls button{padding:9px 12px}#stepno{padding:0 5px}.brand{font-size:21px}small{letter-spacing:.5px}.bench{padding:18px}.eyebrow{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><span class="brand"><b>✦</b> Cosmos <i>Memory</i></span><small>OFFLINE / 01</small></header>
+<div class="eyebrow">MEMORY REPLAY &nbsp; / &nbsp; CM3</div>
+<h1>표지색을 두 번 바꾸면<br>다른 앱은 무엇을 기억할까?</h1>
+<p>‘가상 파도책’의 수정 이력을 따라가 보세요. 로컬 SQLite에서 검증한 합성 사례입니다. 실제 앱에는 접속하지 않습니다.</p>
+<nav id="steps" aria-label="시험 단계"></nav>
+<section>
+<div class="grid">
+<figure><svg viewBox="0 0 500 276" role="img" aria-label="수정 이력 그래프" id="graph"></svg></figure>
+<article aria-live="polite"><small id="actor"></small><h2 id="title"></h2><p id="detail"></p><div id="state"></div><code id="code"></code></article>
+</div>
+<div class="controls"><button id="play">▶ 재생</button><small id="count"></small><div><button id="prev">이전</button><span id="stepno"></span><button id="next">다음</button></div></div>
+</section>
+<div class="legend"><h2>기록이 쌓이면</h2><div><button id="five">5년</button> <button id="ten">10년</button></div></div>
+<section class="bench"><div id="stats"></div><div class="track"><div class="bar" id="total"></div></div><div id="hot"></div><div class="track"><div class="bar" id="short"></div></div><p id="latency"></p><p>하루 30건, 1년 365일. 막대 기준은 10년치 전체 글자 수입니다. 최신 행은 최소 1픽셀로 표시합니다. 네트워크 시간은 제외했습니다.</p></section>
+<details><summary>어디까지 믿을 수 있나요?</summary><p>단계마다 tools/replay.py의 출력을 표시합니다. 도착하지 않은 분기는 감지할 수 없습니다. 조회 속도는 실험용 색인의 측정치입니다. 실제 iPhone 자동 저장과 Notion 전송은 별도 시험입니다.</p></details>
+<p><a href="https://github.com/lukeleekr/cosmos-memory">소스와 검증 기록 보기 ↗</a></p>
+<noscript>재생에는 JavaScript가 필요합니다. 저장소의 results/trace.json에 같은 결과가 있습니다.</noscript>
+</main>
+<script>
+const trace=[{"event": "create", "result": "CACHED UNVERIFIED", "state": "표지 남색, 시안 1204, 인쇄 전", "rows": 1}, {"event": "change", "result": "CACHED UNVERIFIED", "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전", "rows": 2}, {"event": "repeat", "result": "DUPLICATE", "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전", "rows": 2}, {"event": "read", "result": "CHECKED UNVERIFIED", "state": "표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전", "rows": 2}, {"event": "fork", "result": "BLOCKED CONFLICT", "state": "최신 후보 2개, 선택 보류", "rows": 2}, {"event": "resolve", "result": "CACHED UNVERIFIED", "state": "표지 산호색, 시안 4507, 두 제안 검토 후 확정, 인쇄 전", "rows": 4}, {"event": "retract", "result": "CACHED RETRACTED", "state": "철회, 조회 중단", "rows": 5}];
+const measures=[{"events": 54750, "topics": 10001, "db_bytes": 15454208, "full_chars": 6706534, "full_utf8": 10429534, "cold_events": 5, "cold_chars": 611, "hot_events": 5475, "hot_chars": 672911, "hot_max_rows": 260, "latest_chars": 122, "last_five_chars": 613, "estimated_tokens_if_0_4_to_1_per_char": [2682614, 6706534], "cached_cold": {"n": 11, "median_ms": 0.12758, "p95_ms": 0.17771}, "sync_cold": {"n": 11, "median_ms": 2.87125, "p95_ms": 3.13042}, "hot_sync": "blocked", "text_scan": {"n": 11, "median_ms": 8.83471, "p95_ms": 9.23583}, "indexed_db_bytes": 19017728, "indexed_hot": {"n": 1001, "median_ms": 0.00904, "p95_ms": 0.01079}, "indexed_cold": {"n": 1001, "median_ms": 0.00887, "p95_ms": 0.01054}, "indexed_plan": ["SEARCH h USING PRIMARY KEY (scope=? AND topic=?)", "SEARCH e USING INDEX sqlite_autoindex_events_1 (scope=? AND id=?)"], "history5": {"n": 101, "median_ms": 0.04729, "p95_ms": 0.05513}, "exact_key_mismatches": 0, "synthetic_checks": ["exact_keys", "two_head_detection_only", "scope_filter", "rollback", "no_fuzzy_match"], "chain": {"50": {"n": 5, "median_ms": 0.06075, "p95_ms": 0.06258}, "100": {"n": 5, "median_ms": 0.12167, "p95_ms": 0.12254}, "200": {"n": 5, "median_ms": 0.26008, "p95_ms": 0.27446}, "400": {"n": 5, "median_ms": 0.50392, "p95_ms": 0.527}, "800": {"n": 5, "median_ms": 1.0085, "p95_ms": 2.81763}}}, {"events": 109500, "topics": 10001, "db_bytes": 30994432, "full_chars": 13463083, "full_utf8": 20909083, "cold_events": 10, "cold_chars": 1229, "hot_events": 10950, "hot_chars": 1345828, "hot_max_rows": 260, "latest_chars": 122, "last_five_chars": 614, "estimated_tokens_if_0_4_to_1_per_char": [5385233, 13463083], "cached_cold": {"n": 11, "median_ms": 0.13592, "p95_ms": 0.19462}, "sync_cold": {"n": 11, "median_ms": 3.18187, "p95_ms": 3.4645}, "hot_sync": "blocked", "text_scan": {"n": 11, "median_ms": 18.61417, "p95_ms": 19.11587}, "indexed_db_bytes": 37634048, "indexed_hot": {"n": 1001, "median_ms": 0.0085, "p95_ms": 0.01017}, "indexed_cold": {"n": 1001, "median_ms": 0.00792, "p95_ms": 0.00988}, "indexed_plan": ["SEARCH h USING PRIMARY KEY (scope=? AND topic=?)", "SEARCH e USING INDEX sqlite_autoindex_events_1 (scope=? AND id=?)"], "history5": {"n": 101, "median_ms": 0.04387, "p95_ms": 0.04871}, "exact_key_mismatches": 0, "synthetic_checks": ["exact_keys", "two_head_detection_only", "scope_filter", "rollback", "no_fuzzy_match"], "chain": {"50": {"n": 5, "median_ms": 0.05996, "p95_ms": 0.06221}, "100": {"n": 5, "median_ms": 0.12033, "p95_ms": 0.12833}, "200": {"n": 5, "median_ms": 0.23721, "p95_ms": 0.24496}, "400": {"n": 5, "median_ms": 0.50304, "p95_ms": 0.50854}, "800": {"n": 5, "median_ms": 1.01992, "p95_ms": 1.06313}}}];
+const stages=[
+['신규','ChatGPT','처음 정한 표지','처음 확정한 내용을 한 행으로 받았습니다. 인쇄를 마쳤다는 증거는 없습니다.'],
+['정정','ChatGPT','표지와 시안을 바꿉니다','기존 행을 남기고 새 행을 연결합니다. 이유와 아직 인쇄하지 않았다는 조건도 함께 남습니다.'],
+['중복','Codex','같은 말을 반복하면','이미 있는 내용과 일치합니다. 불필요한 세 번째 행은 만들지 않습니다.'],
+['조회','Mac','다음 세션이 이어받습니다','원본과 대조할 최신 행은 한 개입니다. 이전 결정과 최신 결정을 섞지 않습니다.'],
+['충돌','Claude','같은 초안에서 갈라졌습니다','이전 초안에 청록색을 고른 다른 수정본이 도착했습니다. 어느 쪽을 택할지 결정하기 전까지 로컬 반영을 멈춥니다.'],
+['해결','Codex','두 후보를 모두 연결합니다','사용자가 산호색을 선택한 상황을 가정합니다. 새로 받은 분기와 최종 결론이 함께 들어갑니다.'],
+['철회','Codex','앞으로 쓰지 않습니다','최신 행에 철회를 남겨 이후 답변에서 사용을 중단합니다. 이력과 백업은 별도로 관리합니다.']];
+const by=id=>document.getElementById(id), put=(id,t)=>by(id).textContent=t;
+let index=0,timer=null;
+const nodes=[[58,138,'1','남색'],[190,71,'2','산호색'],[190,207,'2b','청록색'],[322,138,'3','합의'],[442,138,'4','철회']];
+function draw(i){
+ let available=[1,2,2,2,3,4,5][i],s='';
+ for(let [a,b] of [[0,1],[0,2],[1,3],[2,3],[3,4]]){
+  if(b>=available)continue;
+  s+='<path class="edge" d="M'+nodes[a][0]+' '+nodes[a][1]+'L'+nodes[b][0]+' '+nodes[b][1]+'" stroke="#88c0bc" stroke-width="2"/>';
+ }
+ nodes.forEach(([x,y,v,name],j)=>{
+ let focus=i===4?(j===1||j===2):j===available-1;
+ let color=i===4||i===6?'#ffbc82':'#96ebcc';
+ if(j>=available)return;
+ s+='<g transform="translate('+x+' '+y+')"><g class="dot">'+(focus?'<circle r="34" stroke="'+color+'" fill="none"/>':'')+'<circle r="26" fill="'+(focus?color:'#92acbe')+'"/><text class="mark" y="5">v'+v+'</text><text y="56">'+name+'</text></g></g>';
+ });
+ by('graph').innerHTML=s;
+}
+function render(n){
+ index=n;let [label,a,t,d]=stages[n],r=trace[n];
+ put('actor',a+'  /  '+r.event.toUpperCase());put('title',t);put('detail',d);put('state',r.state);put('code',r.result);put('count','로컬 '+r.rows+'행');put('stepno',(n+1)+' / 7');
+ by('prev').disabled=!n;by('next').disabled=n===6;
+ Array.from(by('steps').children).forEach((b,j)=>b.setAttribute('aria-current',j===n?'step':'false'));draw(n);
+}
+function stop(){clearInterval(timer);timer=null;put('play',index===6?'↻ 다시 재생':'▶ 재생')}
+function go(n){render(n);stop()}
+stages.forEach(([l],i)=>{let btn=document.createElement('button');btn.textContent=l;btn.onclick=()=>go(i);by('steps').append(btn)});
+by('prev').onclick=()=>go(index-1);by('next').onclick=()=>go(index+1);
+by('play').onclick=()=>{if(timer)return stop();if(index===6)render(0);put('play','Ⅱ 정지');timer=setInterval(()=>{render(index+1);if(index===6)stop()},3200)};
+function bench(i){
+ let c=measures[i],fmt=n=>n.toLocaleString('ko-KR');
+ put('stats',fmt(c.events)+'건 전체  ·  '+fmt(c.full_chars)+'자');
+ put('hot','정정 '+fmt(c.hot_events)+'건이 모인 주제의 최신 한 행  ·  '+c.latest_chars+'자');
+ by('total').style.width=(100*c.full_chars/measures[1].full_chars)+'%';by('short').style.width=(100*c.latest_chars/measures[1].full_chars)+'%';
+ put('latency','실험용 색인 조회 중앙값 '+c.indexed_hot.median_ms+' ms · p95 '+c.indexed_hot.p95_ms+' ms');
+ ['five','ten'].forEach((k,j)=>by(k).setAttribute('aria-pressed',String(i===j)));
+}
+by('five').onclick=()=>bench(0);by('ten').onclick=()=>bench(1);render(0);bench(1)
+</script>
+</html>
