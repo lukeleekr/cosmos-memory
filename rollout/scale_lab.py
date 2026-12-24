@@ -115,4 +115,3 @@ if __name__=='__main__':
         with tempfile.TemporaryDirectory() as name:
             data['cases'].append(bench(n,Path(name)))
     print(json.dumps(data,ensure_ascii=False,indent=2))
-

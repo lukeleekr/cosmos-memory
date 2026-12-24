@@ -63,4 +63,3 @@ def run(n):
 if __name__=='__main__':
     assert __debug__
     print(json.dumps([run(54750),run(109500)],indent=2))
-

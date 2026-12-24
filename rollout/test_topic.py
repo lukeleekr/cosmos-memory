@@ -42,9 +42,10 @@ class Topic(unittest.TestCase):
             for tag in ['CP1','CM3']:
                 self.assertRaisesRegex(ValueError,'PRIVACY',self.call,'lookup',tag=tag)
     def test_restricted_withdraw(self):
-        with self.c: cm.process(self.c,'local',[],'Claude / fact / 가상 바다꽃 / 제한')
         self.assertRaises(ValueError,self.call,'withdraw_lookup')
         self.call('observe','',self.a)
+        with self.c: cm.process(self.c,'local',[],'Claude / fact / 가상 바다꽃 / 제한')
+        self.assertRaises(ValueError,self.call,'observe','',self.a)
         self.assertRaises(ValueError,self.call,'lookup')
         self.assertIn('withdraw_only',self.call('withdraw_lookup'))
         self.assertIn('철회',self.call('change','철회',self.a,'retract'))
@@ -118,3 +119,23 @@ class Topic(unittest.TestCase):
     def test_cm(self):
         a=self.call('new','별색',tag='CM3')
         self.assertIn('별색',self.call('observe','',a,tag='CM3'))
+
+class Boundaries(unittest.TestCase):
+    def test_other_scope(self):
+        with sqlite3.connect(':memory:') as c:
+            self.addCleanup(c.close)
+            cm.setup(c)
+            for scope,tag in [('personal','CM3'),('notion3','CP1')]:
+                c.execute('delete from events')
+                c.execute("insert into events values(?,?,?,?,?,?,?,?,?,?)",
+                    (scope,'a'*32,'NEW','Muse',cm.today().isoformat(),'fact','파도책','노란색표지','',''))
+                c.commit()
+                for title,value in [('파도책','무늬'),('고요한날','노란색표지')]:
+                    for op in ('check','observe'):
+                        line=cm.SEP.join([tag,'b'*32,'NEW','Codex',cm.today().isoformat(),'fact',title,value])
+                        with self.assertRaises(ValueError),c:
+                            topic.process(c,op,tag,[title],line,save=op=='observe')
+                self.assertEqual(c.execute('select count(*) from events').fetchone()[0],1)
+                if scope=='notion3':
+                    with self.assertRaises(ValueError),c:
+                        cm.process(c,'propose',['Claude','fact','파도책','낮'],'')

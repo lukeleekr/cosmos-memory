@@ -13,7 +13,7 @@ import uuid
 
 BASE = Path(__file__).resolve().parent
 WORK = BASE / "native-lab"
-ROOT = BASE / "lab" / "pilot"
+ROOT = BASE / "pilot-store"
 TOPICS = (
     "보름뜰",
     "아침숲",

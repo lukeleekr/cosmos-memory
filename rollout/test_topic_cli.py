@@ -28,3 +28,19 @@ class IsolatedTopic(unittest.TestCase):
                 self.assertIn('withdraw_only',run('withdraw_lookup'))
                 self.assertRaises(ValueError,run,'resolve','무효',combined)
 
+    def test_isolated_success(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n in ('topic.py','cm.py'):
+                shutil.copy(pathlib.Path(__file__).parent/n,d)
+            path=pathlib.Path(d)/'cosmos.sqlite'
+            with closing(sqlite3.connect(path)) as c:
+                cm.setup(c)
+            path.chmod(0o600)
+            def invoke(*args,data=''):
+                return subprocess.run([sys.executable,'-B','topic.py',*args],cwd=d,
+                    capture_output=True,text=True,input=data,check=True).stdout
+            name='가상 파도책'
+            line=invoke('new','CM3','Codex','decision',name,'남색')
+            self.assertIn('CACHED',invoke('observe','CM3',name,data=line))
+            self.assertIn(name,invoke('lookup','CM3','파도책'))
+            self.assertIn('남색',invoke('check','CM3',name,data=line))

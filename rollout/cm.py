@@ -103,7 +103,7 @@ def guard_external(c,key,val,personal,withdraw=False):
     # A prepared public record must not reproduce personal or Mac-only information.
     def fold(x): return re.sub(r'[\W_]','',x.casefold())
     candidate=fold(key+val)
-    scopes=('mac',) if personal else ('mac','personal')
+    scopes=('mac','notion3') if personal else ('mac','personal')
     for scope in scopes:
         for topic,value in c.execute('select topic,value from events where scope=?',(scope,)):
             require((withdraw or fold(topic)!=fold(key)) and fold(value)!=fold(val))

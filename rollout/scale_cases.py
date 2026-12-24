@@ -72,4 +72,3 @@ def replay():
 if __name__=='__main__':
     assert __debug__
     print(json.dumps(dict(lookup=evaluate(),model=replay()),indent=2))
-

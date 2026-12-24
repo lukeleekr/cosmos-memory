@@ -154,4 +154,3 @@ if __name__=='__main__':
     try: main()
     except (KeyError,ValueError,TypeError,IndexError,OSError,sqlite3.Error):
         sys.exit('BLOCKED')
-

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+<title id="title">Cosmos Memory</title><desc id="desc">주제 하나에서 뻗어 나와 다시 만나는 기록의 궤도</desc>
+<defs>
+<radialGradient id="sky" cx="77%" cy="45%" r="70%"><stop stop-color="#173c45"/><stop offset=".56" stop-color="#102334"/><stop offset="1" stop-color="#0b1521"/></radialGradient>
+<linearGradient id="line"><stop stop-color="#6be4c9"/><stop offset="1" stop-color="#ffbd7d"/></linearGradient>
+<pattern id="dust" width="171" height="116" patternUnits="userSpaceOnUse"><circle cx="27" cy="47" r="1" fill="#66909e"/><circle cx="70" cy="96" r=".8" fill="#ecffff"/><circle cx="135" cy="40" r=".55" fill="#fff"/><circle cx="149" cy="9" r="1.1" fill="#e5c9a8"/></pattern>
+<style>
+.r{transform-origin:914px 174px;animation:orbit 28s linear infinite}
+.b{animation-duration:44s;animation-direction:reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.r{animation:none}}
+</style></defs>
+<rect width="1200" height="350" rx="24" fill="url(#sky)"/>
+<rect width="1200" height="350" rx="24" fill="url(#dust)" opacity=".5"/>
+<g fill="none" stroke="#69aeab" opacity=".4"><circle cx="914" cy="174" r="91"/><circle cx="914" cy="174" r="147" stroke-dasharray="2 6"/><circle cx="914" cy="174" r="128"/></g>
+<g transform="rotate(-24 914 174)" stroke="url(#line)" fill="none"><ellipse cx="914" cy="174" rx="248" ry="88"/><ellipse cx="914" cy="174" rx="243" ry="66" opacity=".35"/></g>
+<g class="r"><circle cx="914" cy="83" r="7" fill="#72ead3"/><circle cx="914" cy="83" r="14" fill="none" stroke="#72ead3"/><circle cx="914" cy="265" r="5" fill="#e4fffa"/></g>
+<g class="r b"><circle cx="1042" cy="174" r="10" fill="#ffb87c"/><circle cx="914" cy="46" r="5" fill="white"/><circle cx="786" cy="174" r="7" fill="#d5faf0"/></g>
+<path fill="#ffdeaa" d="M914 118 Q916 172 970 174 Q916 176 914 230 Q912 176 858 174 Q912 172 914 118"/>
+<g font-family="monospace" fill="#95e7d6" font-size="17" letter-spacing="3"><text x="64" y="80">FIELD NOTES   /   01</text><text x="64" y="274">CAPTURE   →   REVISE   →   RECALL</text></g>
+<text x="59" y="198" font-family="Georgia,serif" font-size="80" letter-spacing="-3" fill="#fff7e8">Cosmos <tspan font-style="italic">Memory</tspan></text>
+</svg>

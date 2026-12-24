@@ -31,7 +31,7 @@ def parse(line,tag):
     # 일반 Claude가 독서 진도에 사용하는 책제목 괄호와 인용부호만 검증용으로 바꾼다.
     # 원문을 보존해 같은 ID의 표기만 달라져도 변경을 탐지한다.
     parts=line.split(cm.SEP)
-    # #193의 원본 댓글 ID는 숫자 10자리다. 대조한 과거 행 전체가 동일한
+    # 이 공개 예제는 합성 댓글 ID 10자리를 쓴다. 대조한 과거 행 전체가 동일한
     # 경우에만 검사 사본에 구분자를 넣는다. 다른 숫자나 정정 행에는 적용하지 않는다.
     if tag=='CM3' and hashlib.sha256(line.encode()).hexdigest()==VERIFIED_193:
         checked=cm.parse('CP1'+line[3:].replace('12345 67890','12345 s67890'),personal=True)
@@ -121,6 +121,16 @@ def process(c,action,tag,args,raw,save=False):
         parse(line,tag)
         return line
     if not heads: return 'UNKNOWN'
+    # 새로 받는 데이터도 검사한다. 이미 기억한 주제의 철회만 별도 처리한다.
+    if heads[0][4]!='retract':
+        privacy(c,tag,key)
+    known={r[0] for r in c.execute('select id from events where scope=? and topic=?',(SCOPES[tag],key))}
+    for row in supplied.values():
+        if row[4]=='retract':
+            cm.require(row[-1]=='철회' and row[1]!='NEW')
+        elif row[0] not in known:
+            privacy(c,tag,key)
+            cm.guard_external(c,key,row[-1],tag=='CP1')
     if save:
         now=datetime.datetime.now(datetime.timezone.utc).isoformat()
         c.executemany('insert into events values(?,?,?,?,?,?,?,?,?,?) on conflict(scope,id) do update set checked=excluded.checked',

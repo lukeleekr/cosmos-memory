@@ -28,6 +28,13 @@ def simulate():
         second=web('2','1'*32,'표지 산호색, 시안 4507, 남색은 제목과 겹침, 인쇄 전')
         out=[]
         def log(op, result, state):
+            if op!='fork':
+                rows=db.execute("select id,base,agent,day,kind,topic,value from events where scope='notion3' and topic=?", (name,)).fetchall()
+                head,=cm.chain({r[0]:r for r in rows})
+                actual='철회, 조회 중단' if head[4]=='retract' else head[-1]
+                if actual!=state:
+                    raise AssertionError((op, actual))
+                state=actual
             out.append(dict(event=op, result=result.split(' / ')[0].split(' DATA')[0], state=state, rows=count()))
         log('create',command('observe',first),payload(first))
         log('change',command('observe',second),payload(second))
