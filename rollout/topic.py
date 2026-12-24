@@ -41,11 +41,13 @@ PIPE = re.compile(r'(\d{4}-\d{2}-\d{2}) (\\?\|) ChatGPT \2 (확정: .+)')
 def phone_parts(parts):
     fields=list(parts)
     if len(fields)==9:
-        parent=re.fullmatch(r'이전 ID: ([0-9a-f]{32})',fields.pop())
+        ref=r'[0-9a-f]{32}|[a-z0-9]{8}' if fields[0]=='CP1' else r'[0-9a-f]{32}'
+        parent=re.fullmatch(r'이전 ID: ('+ref+r')',fields.pop())
         cm.require(parent and fields[2]=='UPDATE')
         fields[2]=parent[1]
     cm.require(len(fields)==8 and fields[0] in SOURCES and fields[3]=='ChatGPT'
-               and fields[5] in ('fact','progress','preference','decision'))
+               and (fields[5] in ('fact','progress','preference','decision')
+                    or (fields[0]=='CP1' and fields[5]=='hobby')))
     if fields[0]=='CP1':
         cm.require('+' not in fields[2])
     original=fields[7]
@@ -58,7 +60,8 @@ def phone_parts(parts):
     joined=original.translate(str.maketrans('','',marks+'()'))
     separated=' '.join(value.replace('(',' ').replace(')',' ').split())
     for variant in (joined,separated):
-        row=cm.parse(cm.SEP.join(['CP1']+fields[1:7]+[variant]),personal=True,public_topic=True)
+        row=cm.parse(cm.SEP.join(['CP1']+fields[1:7]+[variant]),personal=True,
+                     public_topic=fields[0]=='CM3',cp1_topic=fields[0]=='CP1')
     return row[:-1]+(original,)
 
 def preview(c,tag,key,raw):
@@ -104,20 +107,20 @@ def parse(line,tag):
     if tag=='CP1' and len(parts) in (8,9) and parts[3]=='ChatGPT':
         if parts[5]=='retract':
             cm.require(len(parts)==8 and parts[7]=='철회' and parts[2]!='NEW' and '+' not in parts[2])
-            return cm.parse(line,personal=True,public_topic=True)
+            return cm.parse(line,personal=True,cp1_topic=True)
         return phone_parts(parts)
     if len(parts)==8 and reading(parts):
         value=parts[7]
         normalized=value.translate(str.maketrans("『』'",'...'))
         if value!=normalized:
-            row=cm.parse(cm.SEP.join(parts[:7]+[normalized]),personal=True)
-            cm.parse(cm.SEP.join(parts[:7]+[value.translate(str.maketrans('', '', "『』'"))]),personal=True)
+            row=cm.parse(cm.SEP.join(parts[:7]+[normalized]),personal=True,cp1_topic=True)
+            cm.parse(cm.SEP.join(parts[:7]+[value.translate(str.maketrans('', '', "『』'"))]),personal=True,cp1_topic=True)
             return row[:-1]+(value,)
     if tag=='CM3' and len(parts) in (8,9) and parts[3]=='ChatGPT' and (
             len(parts)==9 or '(' in parts[7] or ')' in parts[7]):
         return phone_parts(parts)
     # 웹 작성자 표기는 공개 가능한 주제의 출처에만 사용한다. 권한을 부여하지 않는다.
-    return cm.parse('CP1'+line[3:],personal=True,public_topic=(tag=='CM3'))
+    return cm.parse('CP1'+line[3:],personal=True,public_topic=(tag=='CM3'),cp1_topic=(tag=='CP1'))
 
 def plan(c,tag,query):
     # 주제명만 검색하고 내용·다른 영역은 조회하지 않는다.

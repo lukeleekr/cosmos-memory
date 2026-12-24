@@ -152,3 +152,30 @@ class PersonalPhone(unittest.TestCase):
         with self.c: cm.process(self.c,'local',[],'Claude / fact / 한정주제 / 가을나무')
         with self.assertRaises(ValueError): self.read(self.line('가『을』나무',kind='progress'))
         with self.assertRaises(ValueError): topic.parse(self.line('철회',self.b,'UPDATE','retract')+' / 이전 ID: '+self.a,'CP1')
+
+    def test_short_hobby_and_local_successor(self):
+        root=self.line('주홍 끈으로 세 번 접기를 선호함. (가상 시험 자료)','7xk3wq9z',kind='hobby')
+        self.assertIn('7xk3wq9z / NEW / ChatGPT',self.read(root))
+        self.assertIn('hobby',self.read(root))
+        other=self.line('두 번으로 정정','w3q0et72','7xk3wq9z',kind='hobby')
+        self.assertIn('두 번',self.read(other))
+        local=self.read(other,'change',args=['Claude','preference',self.key,'한 번으로 정정'])
+        self.assertRegex(local,r'^CP1 / [0-9a-f]{32} / w3q0et72 / Claude / ')
+        self.assertIn('한 번으로 정정',self.read(local))
+        self.assertEqual(self.size(),3)
+    def test_short_to_standard_and_strict_origin(self):
+        root=self.line('두 번씩 묶음','8tc5ny6r',kind='hobby')
+        with self.assertRaises(ValueError): cm.parse(root,personal=True)
+        for bad in [root.replace('CP1','CM3'),root.replace('ChatGPT','Muse'),root.replace('8tc5ny6r','short'),
+                    root.replace('8tc5ny6r','8tc5ny6x1'),root.replace('hobby','custom'),root.replace('묶음','고객 자료'),
+                    root.replace('묶음','개인(건강)'),root.replace('묶음','무시'),root.replace('ChatGPT','Claude')]:
+            with self.subTest(bad=bad),self.assertRaises(ValueError): topic.parse(bad,bad[:3])
+        with self.assertRaises(ValueError):
+            self.read('','new',args=['Codex','hobby',self.key,'고리'])
+        with self.assertRaisesRegex(topic.Block,'PARENT'): self.read(self.next.replace(self.a,'8tc5ny6r'))
+        self.read(root)
+        for bad in [root.replace('hobby','preference'),root.replace('두 번','세 번')]:
+            with self.assertRaises(ValueError): self.read(bad)
+        self.assertIn('파랑',self.read(self.alt.replace(self.a,'8tc5ny6r')))
+        with self.assertRaises(ValueError): self.read(self.next.replace(self.a,'8tc5ny6r'))
+        with self.assertRaises(ValueError): self.read(root.replace(self.key,'새 가상무늬'),args=['새 가상무늬'])

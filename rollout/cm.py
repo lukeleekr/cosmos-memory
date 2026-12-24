@@ -26,18 +26,27 @@ def check(s,limit,local=False):
 def today():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
 
-def parse(line,local=False,personal=False,*,public_topic=False):
+def parse(line,local=False,personal=False,*,public_topic=False,cp1_topic=False):
     f=line.split(SEP)
     require(len(f)==8 and f[0]==('CP1' if personal else 'CM2'))
     _,uid,base,agent,day,kind,key,val=f
     ref=r'[0-9a-f]{32}' if personal else REF
-    require(re.fullmatch(ref,uid) and (base=='NEW' or re.fullmatch(ref+r'(?:[+]'+ref+r'){0,7}',base)))
+    # CP1 주제별 수신 경로에서만 실제 8자리 표기를 보존한다.
+    # 다른 작성자는 기존 32자리 ID를 쓰고, 짧은 이전 ID는 연결 검증을 거친다.
+    parent=ref
+    if cp1_topic:
+        require(personal and not local and not public_topic)
+        parent=r'(?:[0-9a-f]{32}|[a-z0-9]{8})'
+        if agent=='ChatGPT':
+            ref=parent
+    require(re.fullmatch(ref,uid) and (base=='NEW' or re.fullmatch(parent+r'(?:[+]'+parent+r'){0,7}',base)))
     if personal:
-        require(agent in ('Muse','Pickle','Claude','Codex') or (public_topic and agent=='ChatGPT'))
+        require(agent in ('Muse','Pickle','Claude','Codex') or ((public_topic or cp1_topic) and agent=='ChatGPT'))
         require(re.fullmatch(r'[가-힣A-Za-z0-9 .,]+',key+' '+val))
         require(not re.search(r'아파|아프|아픔|아팠|다쳤|다쳐|다치|진통|통원|입원|불편한허리|허리디스크|두통|복통|항암|기침|우울|알러지|치과|의사에게|수면제|생리통|backache|backpain|injur|painful|illness|chronic|headache|allergy|sick|당뇨|암진단|투약|알레르기|불면|임신|치료|체중|수면장애|증상|통증|약물|정신과|불안장애|퇴직금|적금|통장|저축|빚|투자액|보유주식|신용|딸|아들|아빠|엄마|배우자|어머니|아버지|손주|친척|연인|아이와|직장|거주|diabet|daughter|allerg|health|medicat|savings|spouse|pregnan|미성년|아이의|자녀|자택|학교명|전화|이메일|좌표|실명|환자|보험|처방|집주소|개인번호|medical|child|family|phone|e메일|mortgage|password|income|location|diagnos|passport|creditcard',re.sub(r'[\W_]','',key+val),re.I))
         require(not re.search(r'(?<![A-Za-z])(?:wife|son|father|mother|husband|dad|mom|kid|kids)(?![A-Za-z])',key+' '+val,re.I))
-    require(agent in AGENTS and kind in KINDS and dt.date.fromisoformat(day)<=today())
+    hobby=cp1_topic and agent=='ChatGPT' and kind=='hobby'
+    require(agent in AGENTS and (kind in KINDS or hobby) and dt.date.fromisoformat(day)<=today())
     require(len(day)==10 and day==dt.date.fromisoformat(day).isoformat())
     check(key,48,local); check(val,150,local)
     check(key+' '+val,199,local)
