@@ -132,7 +132,7 @@ def plan(c,tag,query):
     return dict(data_source_url='collection://'+SOURCES[tag],query=query,max_highlight_length=0,
                 local_titles=names,local_partial=len(names)>5)
 
-def validate(c,tag,key,raw,resolve=False,wire_ids=None):
+def validate(c,tag,key,raw,resolve=False,wire_ids=None,*,withdraw_only=False):
     cm.require(tag in SOURCES and len(raw)<=LIMIT)
     cm.check(key,48)
     scope=SCOPES[tag]
@@ -150,7 +150,9 @@ def validate(c,tag,key,raw,resolve=False,wire_ids=None):
                 wire_ids[uid]=digest
             if r[4]=='retract':
                 cm.require(r[-1]=='철회' and r[1]!='NEW')
-            elif uid not in prior:
+            # 이미 같은 영역에 캐시한 제목의 철회문을 만드는 경우에만
+            # 새 부모의 내용을 복제하거나 캐시하지 않고 ID를 참조한다.
+            elif uid not in prior and not (withdraw_only and prior):
                 privacy(c,tag,key,receiving=True)
                 cm.guard_external(c,key,r[-1],tag=='CP1')
         if uid not in rows:
@@ -187,7 +189,8 @@ def process(c,action,tag,args,raw,save=False):
         cm.require(kind!='retract' or (action!='new' and val=='철회'))
     else: key,=args
     wire_ids={}
-    rows,supplied,heads=validate(c,tag,key,raw,action=='resolve',wire_ids)
+    withdrawing=action=='change' and kind=='retract'
+    rows,supplied,heads=validate(c,tag,key,raw,action=='resolve',wire_ids,withdraw_only=withdrawing)
     if write:
         if len(heads)==1:
             if heads[0][4:]==(kind,key,val):return 'DUPLICATE'

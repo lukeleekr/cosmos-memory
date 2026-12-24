@@ -115,3 +115,40 @@ class PersonalPhone(unittest.TestCase):
             with closing(sqlite3.connect(db)) as c:
                 self.assertEqual(c.execute('pragma integrity_check').fetchone()[0],'ok')
                 self.assertEqual(c.execute('select count(*) from events').fetchone()[0],2)
+
+    def test_withdraw_preparation_only(self):
+        for tag,key in [('CP1','가상 구름접기'),('CM3','가상 가을공예')]:
+            root=self.first.replace('CP1',tag).replace(self.key,key).replace('노랑','연두' if tag=='CM3' else '노랑')
+            child=self.next.replace('CP1',tag).replace(self.key,key)
+            self.read(root,tag=tag,args=[key])
+            with self.c:
+                cm.process(self.c,'local',[],f'Claude / fact / {key} / 제한')
+            n=self.size()
+            withdrawal=self.read(child,'change',tag,['Claude','retract',key,'철회'])
+            self.assertEqual(withdrawal.split(cm.SEP)[2],self.b)
+            self.assertEqual(withdrawal.split(cm.SEP)[-1],'철회')
+            self.assertNotIn('파랑',withdrawal)
+            for op in ('observe','check','change'):
+                args=['Claude','fact',key,'보라'] if op=='change' else [key]
+                with self.assertRaises(ValueError): self.read(child,op,tag,args)
+            with self.assertRaises(ValueError): self.read(child+'\n'+withdrawal,tag=tag,args=[key])
+            with self.assertRaises(ValueError):
+                self.read(child.replace(self.a,'e'*32),'change',tag,['Claude','retract',key,'철회'])
+            self.assertEqual(self.size(),n)
+    def test_no_unknown_withdrawal_exception(self):
+        with self.c: cm.process(self.c,'local',[],'Claude / fact / '+self.key+' / 제한')
+        with self.assertRaises(ValueError):
+            self.read(self.first,'change',args=['Claude','retract',self.key,'철회'])
+    def test_resolve_and_author_rewrite(self):
+        self.read(self.first)
+        with self.assertRaises(ValueError): self.read(self.first.replace('ChatGPT','Claude'))
+        other=self.next.replace(self.b,'3'*32).replace('파랑','보라')
+        raw=self.next+'\n'+other
+        merged=self.read(raw,'resolve',args=['Codex','preference',self.key,'결정한 무늬'])
+        self.assertEqual(merged.split(cm.SEP)[2],self.b+'+'+'3'*32)
+        self.assertIn('결정한 무늬',self.read(raw+'\n'+merged))
+    def test_quote_overlap_and_malformed_withdrawal(self):
+        self.key='가상 현재 읽는 책'
+        with self.c: cm.process(self.c,'local',[],'Claude / fact / 한정주제 / 가을나무')
+        with self.assertRaises(ValueError): self.read(self.line('가『을』나무',kind='progress'))
+        with self.assertRaises(ValueError): topic.parse(self.line('철회',self.b,'UPDATE','retract')+' / 이전 ID: '+self.a,'CP1')
