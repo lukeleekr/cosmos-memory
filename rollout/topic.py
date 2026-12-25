@@ -11,6 +11,18 @@ VERIFIED_193='8a61c6f937b63c3a169ef35265309d6bbc5da771003266dcc9364c2e3424b191'
 READING_QUERIES={'책','지금 읽는 책','요즘 읽는 책','읽는 책','무슨 책','무슨 책 읽어','지금 무슨 책 읽어','내가 지금 무슨 책 읽어'}
 class Block(ValueError): pass
 
+# 공용 업무 제목에서만 단독으로 겹칠 수 있는 일반어. 전체 제목 비교는 별도로 유지한다.
+WORK_CONTEXT = frozenset({'작업','업무','에이전트','개발','배포','검수','빌드','테스트'})
+WORK_TERMS = frozenset({'방식','방법','완료','진행','상태','기준','보고'})
+
+def common_work_term(key, compact, name, matches):
+    if len(matches) != 1:
+        return False
+    word = matches[0]
+    words = key.split()
+    return (word in WORK_TERMS and word in words and word in name.split()
+            and compact.count(word) == 1 and not WORK_CONTEXT.isdisjoint(words))
+
 def privacy(c,tag,key,*,receiving=False):
     try:
         parse(cm.SEP.join((tag,'0'*32,'NEW','Codex',cm.today().isoformat(),'fact',key,'검사')),tag)
@@ -27,7 +39,13 @@ def privacy(c,tag,key,*,receiving=False):
         # 독서 상태의 공통 접두어만 제외한다. Mac 전용 주제는 그대로 검사한다.
         if scope=='personal' and name in (READING,'가상 '+READING):
             tokens=[t for t in tokens if t!='현재']
-        if q in fold(name) or fold(name) in q or any(t in q for t in tokens): raise Block('PRIVACY')
+        target=fold(name)
+        if q in target or target in q: raise Block('PRIVACY')
+        matches=[t for t in tokens if t in q]
+        if not matches: continue
+        if tag=='CM3' and scope=='personal' and common_work_term(key,q,name,matches):
+            continue
+        raise Block('PRIVACY')
 
 # 작성자 표기는 수신 데이터다. 로컬 작성 권한이나 명령으로 해석하지 않는다.
 WIRE_TABLE={'CM3':'cm3_wire','CP1':'cp1_wire'}
